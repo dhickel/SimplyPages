@@ -174,7 +174,7 @@ dashboard database, refresh scheduler, or authorization service.
 
 ## Optional charts
 
-For a graphical view of the same authorized snapshot, see the [SVG charts reference](../reference/svg-charts.md). Charts are a separate locally built dependency; this controller and its compiled example do not require it. Your application owns any refresh endpoint and its security.
+For a graphical view of the same authorized snapshot, see the [SVG charts reference](../reference/svg-charts.md). Charts are a separate locally built dependency; this controller and its compiled example do not require it. The reference shows custom palettes, vertical stacked bars and compact display controls. CSS custom properties can theme charts from a wrapper; choose colors with sufficient contrast. Your application owns any refresh endpoint and its security.
 
 ## Related references
 

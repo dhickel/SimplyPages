@@ -81,7 +81,7 @@ and POM; the release is not published to Maven Central.
 
 ### Optional SVG charts
 
-Build charts from this checkout with `./mvnw -pl simplypages-charts -am install`, then depend on `io.mindspice:simplypages-charts:1.2.1`; core is transitive. The existing remote `v1.2.1` tag predates charts, so it does not provide this artifact through JitPack or the release. See the [SVG charts reference](docs/reference/svg-charts.md) for examples and constraints.
+Build charts from this checkout with `./mvnw -pl simplypages-charts -am install`, then depend on `io.mindspice:simplypages-charts:1.2.1`; core is transitive. The existing remote `v1.2.1` tag predates charts, so it does not provide this artifact through JitPack or the release. Immutable charts support palettes, inherited CSS color overrides and legend controls, with grid, line-point and vertical stacked-bar options where applicable. See the [SVG charts reference](docs/reference/svg-charts.md) for examples and constraints.
 
 ## Requirements
 

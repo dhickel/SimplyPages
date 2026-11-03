@@ -14,24 +14,21 @@ final class ChartRendering {
     static final CategoricalData EMPTY_CATEGORICAL = new CategoricalData(List.of(), List.of());
 
     private static final MathContext MATH_CONTEXT = new MathContext(34, RoundingMode.HALF_EVEN);
-    private static final String[] PALETTE = {
-        "#2563eb", "#dc2626", "#059669", "#d97706", "#7c3aed",
-        "#0891b2", "#db2777", "#65a30d", "#4f46e5", "#c2410c"
-    };
     private static final double TWO_PI = Math.PI * 2;
 
     private ChartRendering() {
     }
 
-    static String renderBar(ChartOptions options, CategoricalData data) {
+    static String renderBar(ChartOptions options, CategoricalData data, ChartAppearance appearance, boolean stacked) {
         Objects.requireNonNull(data, "data cannot be null");
         HtmlTag root = shell(options, "bar");
         HtmlTag svg = svg(options, "Bar chart: " + options.title());
         Plot plot = plot(options);
-        List<Double> values = categoricalValues(data);
-        NumericRange range = barRange(values);
-        drawAxes(svg, options, plot, range, data.categories(), true);
-        if (values.isEmpty()) {
+        NumericRange range = stacked ? null : categoricalRange(data, true);
+        StackRange stackRange = stacked ? stackRange(data) : null;
+        drawAxes(svg, options, plot, stacked ? stackTicks(stackRange, plot) : numericTicks(range, plot),
+            data.categories(), true, appearance.grid());
+        if (data.categories().isEmpty() || data.series().isEmpty()) {
             drawEmpty(svg, plot);
         }
 
@@ -39,24 +36,43 @@ final class ChartRendering {
         int seriesCount = data.series().size();
         double band = categoryCount == 0 ? plot.width() : plot.width() / categoryCount;
         double groupWidth = band * 0.82;
-        double barWidth = seriesCount == 0 ? 0 : groupWidth / seriesCount;
-        double baseline = yCoordinate(0, range, plot);
-        svg.withChild(line(plot.left(), baseline, plot.right(), baseline, "#374151", 1.2, null));
+        double barWidth = seriesCount == 0 ? 0 : stacked ? groupWidth : groupWidth / seriesCount;
+        double baseline = stacked ? stackRange.yCoordinate(BigDecimal.ZERO, plot) : yCoordinate(0, range, plot);
+        svg.withChild(line(plot.left(), baseline, plot.right(), baseline, "#374151", 1.2, null)
+            .addClass("sp-chart-baseline"));
 
         for (int categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
             double groupStart = plot.left() + categoryIndex * band + (band - groupWidth) / 2;
+            BigDecimal positive = BigDecimal.ZERO;
+            BigDecimal negative = BigDecimal.ZERO;
             for (int seriesIndex = 0; seriesIndex < seriesCount; seriesIndex++) {
                 ChartSeries series = data.series().get(seriesIndex);
                 double value = series.values().get(categoryIndex);
-                double valueY = yCoordinate(value, range, plot);
-                double y = Math.min(baseline, valueY);
-                double height = Math.abs(valueY - baseline);
+                double startY = baseline;
+                double valueY;
+                if (stacked) {
+                    BigDecimal start = value < 0 ? negative : positive;
+                    BigDecimal end = start.add(new BigDecimal(value));
+                    startY = stackRange.yCoordinate(start, plot);
+                    valueY = stackRange.yCoordinate(end, plot);
+                    if (value < 0) {
+                        negative = end;
+                    } else {
+                        positive = end;
+                    }
+                } else {
+                    valueY = yCoordinate(value, range, plot);
+                }
+                double y = Math.min(startY, valueY);
+                double height = Math.abs(valueY - startY);
                 HtmlTag bar = leaf("rect")
-                    .withAttribute("x", coordinate(groupStart + seriesIndex * barWidth))
+                    .addClass("sp-chart-bar")
+                    .withAttribute("data-series-index", Integer.toString(seriesIndex))
+                    .withAttribute("x", coordinate(groupStart + (stacked ? 0 : seriesIndex * barWidth)))
                     .withAttribute("y", coordinate(y))
                     .withAttribute("width", coordinate(barWidth))
                     .withAttribute("height", coordinate(height))
-                    .withAttribute("fill", color(seriesIndex));
+                    .withAttribute("fill", appearance.color(seriesIndex));
                 bar.withChild(titleNode(series.name() + ", " + data.categories().get(categoryIndex)
                     + ": " + numericText(value)));
                 svg.withChild(bar);
@@ -64,49 +80,57 @@ final class ChartRendering {
         }
 
         root.withChild(svg);
-        addLegend(root, data.series());
+        addLegend(root, data.series(), appearance);
         root.withChild(tableDetails(options, categoricalTable(options, data)));
         return root.render();
     }
 
-    static String renderLine(ChartOptions options, CategoricalData data) {
+    static String renderLine(ChartOptions options, CategoricalData data, ChartAppearance appearance) {
         Objects.requireNonNull(data, "data cannot be null");
         HtmlTag root = shell(options, "line");
         HtmlTag svg = svg(options, "Line chart: " + options.title());
         Plot plot = plot(options);
-        List<Double> values = categoricalValues(data);
-        NumericRange range = NumericRange.of(values);
-        drawAxes(svg, options, plot, range, data.categories(), false);
-        if (values.isEmpty()) {
+        NumericRange range = categoricalRange(data, false);
+        drawAxes(svg, options, plot, numericTicks(range, plot), data.categories(), false, appearance.grid());
+        if (data.categories().isEmpty() || data.series().isEmpty()) {
             drawEmpty(svg, plot);
         }
 
         int categoryCount = data.categories().size();
+        String[] xs = new String[categoryCount];
+        String[] ys = new String[categoryCount];
+        for (int i = 0; i < categoryCount; i++) {
+            xs[i] = coordinate(categoryX(i, categoryCount, plot));
+        }
         for (int seriesIndex = 0; seriesIndex < data.series().size(); seriesIndex++) {
             ChartSeries series = data.series().get(seriesIndex);
             StringBuilder path = new StringBuilder();
             for (int categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
-                double x = categoryX(categoryIndex, categoryCount, plot);
-                double y = yCoordinate(series.values().get(categoryIndex), range, plot);
+                ys[categoryIndex] = coordinate(yCoordinate(series.values().get(categoryIndex), range, plot));
                 path.append(categoryIndex == 0 ? "M " : " L ")
-                    .append(coordinate(x)).append(' ').append(coordinate(y));
+                    .append(xs[categoryIndex]).append(' ').append(ys[categoryIndex]);
             }
             if (!path.isEmpty()) {
                 HtmlTag line = new HtmlTag("path")
+                    .addClass("sp-chart-line")
+                    .withAttribute("data-series-index", Integer.toString(seriesIndex))
                     .withAttribute("d", path.toString())
                     .withAttribute("fill", "none")
-                    .withAttribute("stroke", color(seriesIndex))
+                    .withAttribute("stroke", appearance.color(seriesIndex))
                     .withAttribute("stroke-width", "2");
                 line.withChild(titleNode(series.name()));
                 svg.withChild(line);
             }
-            for (int categoryIndex = 0; categoryIndex < categoryCount; categoryIndex++) {
+            int pointCount = appearance.points() || categoryCount == 1 ? categoryCount : 0;
+            for (int categoryIndex = 0; categoryIndex < pointCount; categoryIndex++) {
                 double value = series.values().get(categoryIndex);
                 HtmlTag point = leaf("circle")
-                    .withAttribute("cx", coordinate(categoryX(categoryIndex, categoryCount, plot)))
-                    .withAttribute("cy", coordinate(yCoordinate(value, range, plot)))
+                    .addClass("sp-chart-point")
+                    .withAttribute("data-series-index", Integer.toString(seriesIndex))
+                    .withAttribute("cx", xs[categoryIndex])
+                    .withAttribute("cy", ys[categoryIndex])
                     .withAttribute("r", "3")
-                    .withAttribute("fill", color(seriesIndex));
+                    .withAttribute("fill", appearance.color(seriesIndex));
                 point.withChild(titleNode(series.name() + ", " + data.categories().get(categoryIndex)
                     + ": " + numericText(value)));
                 svg.withChild(point);
@@ -114,22 +138,32 @@ final class ChartRendering {
         }
 
         root.withChild(svg);
-        addLegend(root, data.series());
+        addLegend(root, data.series(), appearance);
         root.withChild(tableDetails(options, categoricalTable(options, data)));
         return root.render();
     }
 
-    static String renderScatter(ChartOptions options, List<ScatterSeries> series) {
+    static String renderScatter(ChartOptions options, List<ScatterSeries> series, ChartAppearance appearance) {
         Objects.requireNonNull(series, "series cannot be null");
         HtmlTag root = shell(options, "scatter");
         HtmlTag svg = svg(options, "Scatter chart: " + options.title());
         Plot plot = plot(options);
-        List<DataPoint> points = scatterPoints(series);
-        NumericRange xRange = NumericRange.of(points.stream().map(DataPoint::x).toList());
-        NumericRange yRange = NumericRange.of(points.stream().map(DataPoint::y).toList());
-        drawAxes(svg, options, plot, yRange, List.of(), false);
-        drawNumericXAxis(svg, plot, xRange);
-        if (points.isEmpty()) {
+        double minX = Double.POSITIVE_INFINITY, maxX = Double.NEGATIVE_INFINITY;
+        double minY = Double.POSITIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY;
+        for (ScatterSeries current : series) {
+            for (DataPoint point : current.points()) {
+                minX = Math.min(minX, point.x());
+                maxX = Math.max(maxX, point.x());
+                minY = Math.min(minY, point.y());
+                maxY = Math.max(maxY, point.y());
+            }
+        }
+        boolean empty = minX == Double.POSITIVE_INFINITY;
+        NumericRange xRange = empty ? NumericRange.of(0, 1) : NumericRange.of(minX, maxX);
+        NumericRange yRange = empty ? NumericRange.of(0, 1) : NumericRange.of(minY, maxY);
+        drawAxes(svg, options, plot, numericTicks(yRange, plot), List.of(), false, appearance.grid());
+        drawNumericXAxis(svg, plot, xRange, appearance.grid());
+        if (empty) {
             drawEmpty(svg, plot);
         }
 
@@ -137,10 +171,12 @@ final class ChartRendering {
             ScatterSeries current = series.get(seriesIndex);
             for (DataPoint point : current.points()) {
                 HtmlTag mark = leaf("circle")
+                    .addClass("sp-chart-point")
+                    .withAttribute("data-series-index", Integer.toString(seriesIndex))
                     .withAttribute("cx", coordinate(xCoordinate(point.x(), xRange, plot)))
                     .withAttribute("cy", coordinate(yCoordinate(point.y(), yRange, plot)))
                     .withAttribute("r", "4")
-                    .withAttribute("fill", color(seriesIndex));
+                    .withAttribute("fill", appearance.color(seriesIndex));
                 mark.withChild(titleNode(current.name() + ": (" + numericText(point.x()) + ", "
                     + numericText(point.y()) + ")"));
                 svg.withChild(mark);
@@ -148,12 +184,12 @@ final class ChartRendering {
         }
 
         root.withChild(svg);
-        addLegend(root, series);
+        addLegend(root, series, appearance);
         root.withChild(tableDetails(options, scatterTable(options, series)));
         return root.render();
     }
 
-    static String renderPie(ChartOptions options, List<PieSlice> slices, double holeRatio) {
+    static String renderPie(ChartOptions options, List<PieSlice> slices, double holeRatio, ChartAppearance appearance) {
         Objects.requireNonNull(slices, "slices cannot be null");
         HtmlTag root = shell(options, holeRatio == 0 ? "pie" : "donut");
         HtmlTag svg = svg(options, (holeRatio == 0 ? "Pie chart: " : "Donut chart: ") + options.title());
@@ -195,8 +231,10 @@ final class ChartRendering {
                 double end = angle + fraction * TWO_PI;
                 String path = piePath(centerX, centerY, radius, innerRadius, angle, end);
                 HtmlTag sector = new HtmlTag("path")
+                    .addClass("sp-chart-slice")
+                    .withAttribute("data-series-index", Integer.toString(index))
                     .withAttribute("d", path)
-                    .withAttribute("fill", color(index))
+                    .withAttribute("fill", appearance.color(index))
                     .withAttribute("stroke", "#ffffff")
                     .withAttribute("stroke-width", "1");
                 sector.withChild(titleNode(slice.label() + ": " + numericText(slice.value())
@@ -207,7 +245,7 @@ final class ChartRendering {
         }
 
         root.withChild(svg);
-        addLegend(root, slices, maxValue, totalScaled);
+        addLegend(root, slices, maxValue, totalScaled, appearance);
         root.withChild(tableDetails(options, pieTable(options, slices, maxValue, totalScaled)));
         return root.render();
     }
@@ -270,17 +308,21 @@ final class ChartRendering {
             "No data", "middle", "#374151", 14));
     }
 
-    private static void drawAxes(HtmlTag svg, ChartOptions options, Plot plot, NumericRange range,
-                                 List<String> categories, boolean bar) {
-        List<Double> ticks = range.ticks(4);
-        for (double tick : ticks) {
-            double y = yCoordinate(tick, range, plot);
-            svg.withChild(line(plot.left(), y, plot.right(), y, "#e5e7eb", 1, null));
-            svg.withChild(boundedText(plot.left() - 8, y + 4, tickText(tick, ticks), "end", 10,
+    private static void drawAxes(HtmlTag svg, ChartOptions options, Plot plot, List<AxisTick> ticks,
+                                 List<String> categories, boolean bar, boolean grid) {
+        for (AxisTick tick : ticks) {
+            double y = tick.position();
+            if (grid) {
+                svg.withChild(line(plot.left(), y, plot.right(), y, "#e5e7eb", 1, null)
+                    .addClass("sp-chart-grid"));
+            }
+            svg.withChild(boundedText(plot.left() - 8, y + 4, tick.label(), "end", 10,
                 plot.left() - 32, false));
         }
-        svg.withChild(line(plot.left(), plot.top(), plot.left(), plot.bottom(), "#374151", 1, null));
-        svg.withChild(line(plot.left(), plot.bottom(), plot.right(), plot.bottom(), "#374151", 1, null));
+        svg.withChild(line(plot.left(), plot.top(), plot.left(), plot.bottom(), "#374151", 1, null)
+            .addClass("sp-chart-axis"));
+        svg.withChild(line(plot.left(), plot.bottom(), plot.right(), plot.bottom(), "#374151", 1, null)
+            .addClass("sp-chart-axis"));
 
         int count = categories.size();
         int capacity = Math.max(1, (int) (plot.width() / 64));
@@ -308,9 +350,10 @@ final class ChartRendering {
         }
     }
 
-    private static void drawNumericXAxis(HtmlTag svg, Plot plot, NumericRange range) {
+    private static void drawNumericXAxis(HtmlTag svg, Plot plot, NumericRange range, boolean grid) {
         int intervals = plot.width() < 360 ? 2 : 4;
         List<Double> ticks = range.ticks(intervals);
+        List<String> labels = tickLabels(ticks);
         for (int i = 0; i < ticks.size(); i++) {
             double tick = ticks.get(i);
             double x = xCoordinate(tick, range, plot);
@@ -323,8 +366,11 @@ final class ChartRendering {
                 case "end" -> before / 2 - 4;
                 default -> Math.min(before, after) - 8;
             };
-            svg.withChild(line(x, plot.top(), x, plot.bottom(), "#f3f4f6", 1, null));
-            svg.withChild(boundedText(x, plot.bottom() + 18, tickText(tick, ticks), anchor, 10,
+            if (grid) {
+                svg.withChild(line(x, plot.top(), x, plot.bottom(), "#f3f4f6", 1, null)
+                    .addClass("sp-chart-grid"));
+            }
+            svg.withChild(boundedText(x, plot.bottom() + 18, labels.get(i), anchor, 10,
                 labelWidth, false));
         }
     }
@@ -375,39 +421,75 @@ final class ChartRendering {
         return plot.bottom() - range.normalized(value) * plot.height();
     }
 
-    private static NumericRange barRange(List<Double> values) {
-        if (values.isEmpty()) {
+    private static NumericRange categoricalRange(CategoricalData data, boolean includeZero) {
+        double min = includeZero ? 0 : Double.POSITIVE_INFINITY;
+        double max = includeZero ? 0 : Double.NEGATIVE_INFINITY;
+        for (ChartSeries series : data.series()) {
+            for (double value : series.values()) {
+                min = Math.min(min, value);
+                max = Math.max(max, value);
+            }
+        }
+        if (min == Double.POSITIVE_INFINITY || (includeZero && min == max)) {
             return NumericRange.of(0, 1);
-        }
-        double min = 0;
-        double max = 0;
-        for (double value : values) {
-            min = Math.min(min, value);
-            max = Math.max(max, value);
-        }
-        if (min == max) {
-            max = 1;
         }
         return NumericRange.of(min, max);
     }
 
-    private static List<Double> categoricalValues(CategoricalData data) {
-        List<Double> values = new ArrayList<>();
-        for (ChartSeries series : data.series()) {
-            values.addAll(series.values());
+    private static StackRange stackRange(CategoricalData data) {
+        BigDecimal min = BigDecimal.ZERO;
+        BigDecimal max = BigDecimal.ZERO;
+        for (int category = 0; category < data.categories().size(); category++) {
+            BigDecimal positive = BigDecimal.ZERO;
+            BigDecimal negative = BigDecimal.ZERO;
+            for (ChartSeries series : data.series()) {
+                double value = series.values().get(category);
+                if (value < 0) {
+                    negative = negative.add(new BigDecimal(value));
+                } else {
+                    positive = positive.add(new BigDecimal(value));
+                }
+            }
+            min = min.min(negative);
+            max = max.max(positive);
         }
-        return values;
+        return new StackRange(min, min.compareTo(max) == 0 ? BigDecimal.ONE : max.subtract(min));
     }
 
-    private static List<DataPoint> scatterPoints(List<ScatterSeries> series) {
-        List<DataPoint> points = new ArrayList<>();
-        for (ScatterSeries value : series) {
-            points.addAll(value.points());
+    private static List<AxisTick> numericTicks(NumericRange range, Plot plot) {
+        List<Double> values = range.ticks(4);
+        List<String> labels = tickLabels(values);
+        List<AxisTick> ticks = new ArrayList<>(values.size());
+        for (int i = 0; i < values.size(); i++) {
+            ticks.add(new AxisTick(yCoordinate(values.get(i), range, plot), labels.get(i)));
         }
-        return points;
+        return ticks;
     }
 
-    private static void addLegend(HtmlTag root, List<?> values) {
+    private static List<AxisTick> stackTicks(StackRange range, Plot plot) {
+        List<BigDecimal> values = new ArrayList<>(5);
+        List<String> labels = new ArrayList<>(5);
+        for (int i = 0; i <= 4; i++) {
+            BigDecimal value = range.min().add(range.span().multiply(BigDecimal.valueOf(i / 4.0)));
+            values.add(value);
+            labels.add(value.signum() == 0 ? "0" : value.round(new MathContext(6, RoundingMode.HALF_EVEN))
+                .stripTrailingZeros().toString());
+        }
+        List<AxisTick> ticks = new ArrayList<>(5);
+        for (int i = 0; i < values.size(); i++) {
+            String label = labels.get(i);
+            if (labels.indexOf(label) != labels.lastIndexOf(label)) {
+                label = values.get(i).stripTrailingZeros().toString();
+            }
+            ticks.add(new AxisTick(range.yCoordinate(values.get(i), plot), label));
+        }
+        return ticks;
+    }
+
+    private static void addLegend(HtmlTag root, List<?> values, ChartAppearance appearance) {
+        if (!appearance.legend()) {
+            return;
+        }
         HtmlTag legend = new HtmlTag("div")
             .addClass("sp-chart-legend")
             .withAttribute("aria-label", "Legend")
@@ -421,12 +503,16 @@ final class ChartRendering {
             String label = values.get(i) instanceof ChartSeries series ? series.name()
                 : values.get(i) instanceof ScatterSeries series ? series.name()
                 : "";
-            legend.withChild(legendItem(i, label));
+            legend.withChild(legendItem(i, label, appearance));
         }
         root.withChild(legend);
     }
 
-    private static void addLegend(HtmlTag root, List<PieSlice> slices, double maxValue, double totalScaled) {
+    private static void addLegend(HtmlTag root, List<PieSlice> slices, double maxValue, double totalScaled,
+                                  ChartAppearance appearance) {
+        if (!appearance.legend()) {
+            return;
+        }
         HtmlTag legend = new HtmlTag("div")
             .addClass("sp-chart-legend")
             .withAttribute("aria-label", "Legend")
@@ -439,24 +525,25 @@ final class ChartRendering {
         for (int i = 0; i < slices.size(); i++) {
             PieSlice slice = slices.get(i);
             double fraction = totalScaled == 0 || slice.value() == 0 ? 0 : (slice.value() / maxValue) / totalScaled;
-            legend.withChild(legendItem(i, slice.label() + " (" + percentText(fraction) + ")"));
+            legend.withChild(legendItem(i, slice.label() + " (" + percentText(fraction) + ")", appearance));
         }
         root.withChild(legend);
     }
 
-    private static HtmlTag legendItem(int index, String label) {
+    private static HtmlTag legendItem(int index, String label, ChartAppearance appearance) {
         HtmlTag item = new HtmlTag("span")
             .addStyle("display", "inline-flex")
             .addStyle("align-items", "center")
             .addStyle("gap", "0.3rem")
             .addStyle("max-width", "100%");
         HtmlTag marker = new HtmlTag("span")
+            .withAttribute("data-series-index", Integer.toString(index))
             .withAttribute("aria-hidden", "true")
             .addStyle("display", "inline-block")
             .addStyle("width", "0.75rem")
             .addStyle("height", "0.75rem")
             .addStyle("flex", "0 0 auto")
-            .addStyle("background-color", color(index));
+            .addStyle("background-color", appearance.color(index));
         item.withChild(marker).withChild(new HtmlTag("span").withInnerText(label));
         return item;
     }
@@ -596,10 +683,6 @@ final class ChartRendering {
             + coordinate(innerStartX) + " " + coordinate(innerStartY) + " Z";
     }
 
-    private static String color(int index) {
-        return PALETTE[Math.floorMod(index, PALETTE.length)];
-    }
-
     private static String shortLabel(String value, int maxCharacters) {
         if (value.codePointCount(0, value.length()) <= maxCharacters) {
             return value;
@@ -622,10 +705,14 @@ final class ChartRendering {
         return value == 0 ? "0" : String.format(Locale.ROOT, "%.6g", value);
     }
 
-    private static String tickText(double value, List<Double> ticks) {
-        String compact = compactTick(value);
-        return ticks.stream().anyMatch(other -> other != value && compactTick(other).equals(compact))
-            ? numericText(value) : compact;
+    private static List<String> tickLabels(List<Double> ticks) {
+        List<String> compact = ticks.stream().map(ChartRendering::compactTick).toList();
+        List<String> labels = new ArrayList<>(ticks.size());
+        for (int i = 0; i < ticks.size(); i++) {
+            String label = compact.get(i);
+            labels.add(compact.indexOf(label) != compact.lastIndexOf(label) ? numericText(ticks.get(i)) : label);
+        }
+        return labels;
     }
 
     private static String percentText(double fraction) {
@@ -642,19 +729,19 @@ final class ChartRendering {
         }
     }
 
-    private record NumericRange(double min, double max, BigDecimal exactMin, BigDecimal exactSpan) {
-        static NumericRange of(List<Double> values) {
-            if (values.isEmpty()) {
-                return of(0, 1);
+    private record AxisTick(double position, String label) { }
+
+    private record StackRange(BigDecimal min, BigDecimal span) {
+        double yCoordinate(BigDecimal value, Plot plot) {
+            double normalized = value.subtract(min).divide(span, MATH_CONTEXT).doubleValue();
+            if (!Double.isFinite(normalized) || normalized < 0 || normalized > 1) {
+                throw new IllegalStateException("invalid stacked chart normalization");
             }
-            double min = values.get(0);
-            double max = values.get(0);
-            for (double value : values) {
-                min = Math.min(min, value);
-                max = Math.max(max, value);
-            }
-            return of(min, max);
+            return plot.bottom() - normalized * plot.height();
         }
+    }
+
+    private record NumericRange(double min, double max, BigDecimal exactMin, BigDecimal exactSpan) {
 
         static NumericRange of(double min, double max) {
             if (!Double.isFinite(min) || !Double.isFinite(max) || min > max) {

@@ -61,7 +61,7 @@ SimplyPages is an active internal Java-first SSR framework for building data-hea
 
 ### Optional SVG Charts
 - `simplypages-charts` is a separate opt-in artifact depending only on core 1.2.1; core never depends on charts. Build this checkout with `./mvnw -pl simplypages-charts -am install`; the remote v1.2.1 tag predates charts.
-- Four immutable server SVG chart components support direct and typed slot data, accessible native disclosure tables and responsive output without chart JS or an external stylesheet. See `simplypages-charts/AGENTS.md` and `docs/reference/svg-charts.md` for rendering, validation and ownership boundaries.
+- Four immutable server SVG chart components support direct and typed slot data, accessible native disclosure tables, positional palettes and inherited CSS color overrides, plus legend, grid, line-point and vertical stacked-bar controls. Responsive output needs no chart JS or external stylesheet. See `simplypages-charts/AGENTS.md` and `docs/reference/svg-charts.md` for rendering, validation and ownership boundaries.
 
 ### Official Site Contract
 - `site` is the official project website module, with demonstrations at `/demos`, packaged documentation at `/docs`, and a Java API entry at `/api` linking to core and charts native Javadocs (`/javadocs/index.html` and `/javadocs-charts/index.html`). Validate changes locally as specified below.
