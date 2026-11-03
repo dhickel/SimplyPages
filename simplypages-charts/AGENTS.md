@@ -1,0 +1,9 @@
+# SVG charts module guide
+
+`simplypages-charts` is an optional Java 21 library depending only on `simplypages` core 1.2.1. Core must never depend on charts. Keep its public API and local artifact separate; the existing remote v1.2.1 tag predates this module.
+
+Charts render grouped bars, multi-line, pie/donut and scatter as responsive server-generated SVG without chart JavaScript or an external stylesheet. Preserve escaped text and attributes, the fixed palette, scoped native disclosure tables, explicit no-data states and accessible chart descriptions. Visible category labels may be sampled and long axis/category labels truncated; rendered labels retain full native title tooltips. Table values and data-mark tooltips use `Double.toString`; ticks and pie percentages use display formatting. Do not introduce raw HTML rendering or treat chart rendering as HTTP security; charts register no endpoints.
+
+Keep options, input records and components immutable with defensive copies of record lists and direct chart lists and validated finite data. Options default to 720 by 400 and require at least 320 by 240. Direct and typed slot data use the same rendering; slots resolve through `RenderContext.get`, including defaults and compiled-entry behavior. Pie and scatter slot lists remain caller-owned at render time and must not be mutated concurrently with rendering. Missing or empty data renders a chart with no data. Compiled charts remain live delegates; use request-local contexts and preserve core sharing boundaries.
+
+Test direct and compiled rendering, slot/default/empty behavior, invalid inputs, escaping, accessibility and responsive SVG. Run focused module tests and applicable fresh packaged browser checks for visible changes. Maintain source/Javadoc attachments and fatal structural Javadoc lint consistent with core. See `docs/reference/svg-charts.md` and the root guide.
