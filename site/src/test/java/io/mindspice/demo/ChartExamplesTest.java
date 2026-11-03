@@ -54,9 +54,35 @@ class ChartExamplesTest {
         assertEquals(0, doc.select("#chart-compact-dense .sp-chart-legend").size());
         assertEquals(0, doc.select("#chart-compact-dense svg circle").size());
         assertEquals(1, doc.select("#chart-compact-singleton svg circle").size());
+        var edgeCases = doc.getElementById("chart-edge-cases");
+        assertNotNull(edgeCases);
+        assertEquals("details", edgeCases.tagName());
+        assertFalse(edgeCases.hasAttr("open"));
+        assertNotNull(edgeCases.selectFirst("summary"));
+        assertNotNull(edgeCases.selectFirst("#chart-compact-singleton"));
+        assertTrue(edgeCases.selectFirst("#chart-compact-singleton").attr("style").contains("max-width: 24rem"));
+        assertEquals("0 0 320 240", edgeCases.selectFirst("svg").attr("viewBox"));
         assertEquals(0, doc.select("#chart-compact-dense svg line[stroke='#e5e7eb']").size());
         assertTrue(doc.select("#chart-compact-dense svg line[stroke='#374151']").size() >= 2);
         assertTrue(doc.select("#chart-compact-dense svg text").size() > 4);
+    }
+
+    @Test void chartFamiliesUseOneCoordinatedPaletteForMarksAndLegends() {
+        var doc = Jsoup.parse(ChartExamples.chartFamilies().render());
+        List<String> colors = List.of("#245c48", "#0f766e", "#b5742b");
+        assertEquals(5, doc.select(".sp-chart").size());
+        for (var chart : doc.select(".sp-chart")) {
+            var marks = chart.select("svg [data-series-index]");
+            assertFalse(marks.isEmpty());
+            for (var mark : marks) {
+                int index = Integer.parseInt(mark.attr("data-series-index"));
+                String color = "var(--sp-chart-color-" + index + ", " + colors.get(index % colors.size()) + ")";
+                assertEquals(color, mark.attr(mark.attr("fill").equals("none") ? "stroke" : "fill"));
+                var swatch = chart.selectFirst(".sp-chart-legend [data-series-index='" + index + "']");
+                assertNotNull(swatch);
+                assertTrue(swatch.attr("style").contains("background-color: " + color));
+            }
+        }
     }
 
     @Test void displayedSlotFamilyAndEnhancementListingsCompileAndMatchTheirPreviews() throws Exception {

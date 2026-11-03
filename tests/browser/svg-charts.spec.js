@@ -13,7 +13,9 @@ for (const width of [1440, 390]) {
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
         expect(await page.evaluate(() => [...document.querySelectorAll('svg')]
             .every(svg => svg.namespaceURI === 'http://www.w3.org/2000/svg'))).toBe(true);
-        for (const svg of await page.locator('svg').all()) {
+        await expect(page.locator('#chart-edge-cases')).toHaveJSProperty('open', false);
+        await expect(page.locator('#chart-compact-singleton svg')).toBeHidden();
+        for (const svg of await page.locator('svg:visible').all()) {
             const box = await svg.boundingBox();
             expect(box, 'every SVG should have settled geometry').not.toBeNull();
             expect(box.x).toBeGreaterThanOrEqual(-1);

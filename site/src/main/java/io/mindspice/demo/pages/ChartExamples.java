@@ -42,7 +42,7 @@ public final class ChartExamples {
                 "The chart structure is compiled once. Each request supplies an immutable CategoricalData value through RenderContext.",
                 chartPreview(selected), SLOT_SOURCE, "charts/BarChart", DOCS))
             .withChild(FeatureExamples.example("chart-families", "Chart families",
-                "The artifact also renders grouped bars, multi-line categorical data, pie and donut variants, and numeric scatter series.",
+                "Grouped bars, lines, pie, donut and scatter charts share a forest, teal and ochre palette.",
                 chartFamilies(), FAMILIES_SOURCE, "charts/PieChart", DOCS))
             .withChild(FeatureExamples.example("chart-colors", "Custom colors & host overrides",
                 "All four chart families accept an immutable hex palette that cycles by ordinal. Each host CSS variable overrides only its matching ordinal, not other ordinals sharing the same fallback color.",
@@ -51,7 +51,7 @@ public final class ChartExamples {
                 "Compare grouped and stacked vertical bars using three series across four categories. Positive and negative values retain their exact table values.",
                 stackedPreview(), STACKING_SOURCE, "charts/BarChart", DOCS))
             .withChild(FeatureExamples.example("chart-compact", "Compact high-cardinality lines",
-                "Hide the legend, grid and dense point markers while retaining axes and the complete accessible table. A singleton keeps its marker.",
+                "Hide the legend, grid and dense point markers while retaining axes and the complete accessible table. Open Edge cases to see a singleton.",
                 compactPreview(), COMPACT_SOURCE, "charts/LineChart", DOCS));
         return root.render();
     }
@@ -92,14 +92,15 @@ public final class ChartExamples {
             new ChartSeries("Revenue", List.of(18d, 26d, 22d, 31d)),
             new ChartSeries("Cost", List.of(12d, 17d, 15d, 20d))));
         List<PieSlice> slices = List.of(new PieSlice("Core", 46), new PieSlice("Site", 34), new PieSlice("Charts", 20));
-        return new Div().withChild(BarChart.create(categorical, values))
-            .withChild(LineChart.create(categorical, values))
-            .withChild(PieChart.create(ChartOptions.create("Allocation"), slices))
-            .withChild(PieChart.create(ChartOptions.create("Allocation · donut"), slices).withHoleRatio(.58))
+        String[] colors = {"#245c48", "#0f766e", "#b5742b"};
+        return new Div().withChild(BarChart.create(categorical, values).withColors(colors))
+            .withChild(LineChart.create(categorical, values).withColors(colors))
+            .withChild(PieChart.create(ChartOptions.create("Allocation"), slices).withColors(colors))
+            .withChild(PieChart.create(ChartOptions.create("Allocation · donut"), slices).withHoleRatio(.58).withColors(colors))
             .withChild(ScatterChart.create(ChartOptions.create("Observed values")
                 .withDescription("Numeric x and y coordinates").withSize(720, 400).withAxisLabels("Input", "Output"), List.of(
                     new ScatterSeries("Observed", List.of(new DataPoint(1, 2), new DataPoint(2, 5), new DataPoint(3, 4), new DataPoint(4, 8))),
-                    new ScatterSeries("Expected", List.of(new DataPoint(1, 1), new DataPoint(2, 3), new DataPoint(3, 6), new DataPoint(4, 7))))));
+                    new ScatterSeries("Expected", List.of(new DataPoint(1, 1), new DataPoint(2, 3), new DataPoint(3, 6), new DataPoint(4, 7))))).withColors(colors));
     }
 
     public static Component customizationPreview() {
@@ -161,14 +162,17 @@ public final class ChartExamples {
             .withLegend(false).withGrid(false).withPoints(false);
         CategoricalData singletonData = new CategoricalData(List.of("Only"),
             List.of(new ChartSeries("Singleton", List.of(7d))));
-        LineChart singleton = LineChart.create(ChartOptions.create("Singleton marker"), singletonData)
+        LineChart singleton = LineChart.create(ChartOptions.create("Singleton marker").withSize(320, 240), singletonData)
             .withLegend(false).withGrid(false).withPoints(false);
         return new Div().withId("chart-compact-preview")
             .withChild(new Div().withId("chart-compact-dense").withClass("sp-chart-demo-item")
                 .withChild(denseLine))
-            .withChild(new Div().withId("chart-compact-singleton").withClass("sp-chart-demo-item")
-                .withChild(new Paragraph("A singleton keeps its marker even when points are disabled."))
-                .withChild(singleton));
+            .withChild(new HtmlTag("details").withId("chart-edge-cases").withClass("sp-site-source-details")
+                .withChild(new HtmlTag("summary").withInnerText("Edge cases"))
+                .withChild(new Div().withId("chart-compact-singleton").withClass("sp-chart-demo-item")
+                    .addStyle("max-width", "24rem")
+                    .withChild(new Paragraph("A singleton keeps its marker even when points are disabled."))
+                    .withChild(singleton)));
     }
 
     private static HtmlTag option(String value, String label, boolean selected) {
@@ -224,14 +228,15 @@ public final class ChartExamples {
                 new ChartSeries("Revenue", List.of(18d, 26d, 22d, 31d)),
                 new ChartSeries("Cost", List.of(12d, 17d, 15d, 20d))));
             List<PieSlice> slices = List.of(new PieSlice("Core", 46), new PieSlice("Site", 34), new PieSlice("Charts", 20));
-            return new Div().withChild(BarChart.create(options, values))
-                .withChild(LineChart.create(options, values))
-                .withChild(PieChart.create(ChartOptions.create("Allocation"), slices))
-                .withChild(PieChart.create(ChartOptions.create("Allocation · donut"), slices).withHoleRatio(.58))
+            String[] colors = {"#245c48", "#0f766e", "#b5742b"};
+            return new Div().withChild(BarChart.create(options, values).withColors(colors))
+                .withChild(LineChart.create(options, values).withColors(colors))
+                .withChild(PieChart.create(ChartOptions.create("Allocation"), slices).withColors(colors))
+                .withChild(PieChart.create(ChartOptions.create("Allocation · donut"), slices).withHoleRatio(.58).withColors(colors))
                 .withChild(ScatterChart.create(ChartOptions.create("Observed values").withDescription("Numeric x and y coordinates")
                     .withSize(720, 400).withAxisLabels("Input", "Output"), List.of(
                         new ScatterSeries("Observed", List.of(new DataPoint(1, 2), new DataPoint(2, 5), new DataPoint(3, 4), new DataPoint(4, 8))),
-                        new ScatterSeries("Expected", List.of(new DataPoint(1, 1), new DataPoint(2, 3), new DataPoint(3, 6), new DataPoint(4, 7))))));
+                        new ScatterSeries("Expected", List.of(new DataPoint(1, 1), new DataPoint(2, 3), new DataPoint(3, 6), new DataPoint(4, 7))))).withColors(colors));
         }
         """;
 
@@ -299,14 +304,17 @@ public final class ChartExamples {
                 .withLegend(false).withGrid(false).withPoints(false);
             CategoricalData singletonData = new CategoricalData(List.of("Only"),
                 List.of(new ChartSeries("Singleton", List.of(7d))));
-            LineChart singleton = LineChart.create(ChartOptions.create("Singleton marker"), singletonData)
+            LineChart singleton = LineChart.create(ChartOptions.create("Singleton marker").withSize(320, 240), singletonData)
                 .withLegend(false).withGrid(false).withPoints(false);
             return new Div().withId("chart-compact-preview")
                 .withChild(new Div().withId("chart-compact-dense").withClass("sp-chart-demo-item")
                     .withChild(denseLine))
-                .withChild(new Div().withId("chart-compact-singleton").withClass("sp-chart-demo-item")
-                    .withChild(new Paragraph("A singleton keeps its marker even when points are disabled."))
-                    .withChild(singleton));
+                .withChild(new HtmlTag("details").withId("chart-edge-cases").withClass("sp-site-source-details")
+                    .withChild(new HtmlTag("summary").withInnerText("Edge cases"))
+                    .withChild(new Div().withId("chart-compact-singleton").withClass("sp-chart-demo-item")
+                        .addStyle("max-width", "24rem")
+                        .withChild(new Paragraph("A singleton keeps its marker even when points are disabled."))
+                        .withChild(singleton)));
         }
         """;
 }

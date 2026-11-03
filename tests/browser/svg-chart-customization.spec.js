@@ -40,6 +40,20 @@ for (const width of [1440, 390]) {
         await expect(page.locator('#chart-colors-preview .sp-chart')).toHaveCount(4);
         await expect(page.locator('#chart-stacking-preview .sp-chart')).toHaveCount(2);
         await expect(page.locator('#chart-compact-preview .sp-chart')).toHaveCount(2);
+        await expect(page.locator('#chart-edge-cases')).toHaveJSProperty('open', false);
+        await expect(page.locator('#chart-compact-singleton svg')).toBeHidden();
+        const familyColors = ['rgb(36, 92, 72)', 'rgb(15, 118, 110)', 'rgb(181, 116, 43)'];
+        const families = page.locator('#chart-families .sp-chart');
+        await expect(families).toHaveCount(5);
+        for (const chart of await families.all()) {
+            const indices = await chart.locator('svg [data-series-index]').evaluateAll(elements =>
+                [...new Set(elements.map(element => element.getAttribute('data-series-index')))]);
+            for (const index of indices) {
+                const expected = familyColors[Number(index) % familyColors.length];
+                expect((await paint(page, chart.locator(`svg [data-series-index="${index}"]`).first())).mark).toBe(expected);
+                expect((await paint(page, chart.locator(`.sp-chart-legend [data-series-index="${index}"]`).first())).background).toBe(expected);
+            }
+        }
         await assertPalette(page, {0: 'rgb(36, 92, 72)', 1: 'rgba(181, 116, 43, 0.8)'});
         await page.locator('#chart-colors-preview').evaluate(host => {
             host.style.removeProperty('--sp-chart-color-0');
@@ -152,6 +166,29 @@ test('existing HTMX refresh keeps the customized slot palette synchronized with 
     }
 });
 
+test('singleton edge case is collapsed and compact until opened with the keyboard', async ({page}) => {
+    await page.setViewportSize({width: 1440, height: 1000});
+    await page.goto('/demos/features/charts#chart-compact');
+    const disclosure = page.locator('#chart-edge-cases');
+    const chart = page.locator('#chart-compact-singleton svg');
+    await expect(disclosure).toHaveJSProperty('open', false);
+    await expect(chart).toBeHidden();
+    await disclosure.locator(':scope > summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(disclosure).toHaveJSProperty('open', true);
+    await expect(chart).toBeVisible();
+    const box = await chart.boundingBox();
+    expect(box).not.toBeNull();
+    const maximumWidth = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) * 24);
+    expect(box.width).toBeLessThanOrEqual(maximumWidth + 1);
+    expect(box.height).toBeLessThanOrEqual(maximumWidth * 240 / 320 + 1);
+    await expect(chart.locator('circle')).toHaveCount(1);
+    await disclosure.locator(':scope > summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(disclosure).toHaveJSProperty('open', false);
+    await expect(chart).toBeHidden();
+});
+
 test('chart enhancements remain server-rendered with JavaScript disabled', async ({browser}) => {
     const context = await browser.newContext({javaScriptEnabled: false, viewport: {width: 390, height: 1000}});
     try {
@@ -160,6 +197,10 @@ test('chart enhancements remain server-rendered with JavaScript disabled', async
         await expect(page.locator('#chart-colors-preview .sp-chart')).toHaveCount(4);
         await expect(page.locator('#chart-stacking-stacked svg')).toBeVisible();
         await expect(page.locator('#chart-compact-dense table tbody tr')).toHaveCount(128);
+        await expect(page.locator('#chart-edge-cases')).toHaveJSProperty('open', false);
+        await expect(page.locator('#chart-compact-singleton svg')).toBeHidden();
+        await page.locator('#chart-edge-cases > summary').click();
+        await expect(page.locator('#chart-compact-singleton svg')).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
         expect(await page.evaluate(() => [...document.querySelectorAll('svg')]
             .every(svg => svg.namespaceURI === 'http://www.w3.org/2000/svg'))).toBe(true);
