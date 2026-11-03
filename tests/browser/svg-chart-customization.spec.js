@@ -120,11 +120,27 @@ test('stacked geometry preserves signed values and compact options retain axes a
 test('existing HTMX refresh keeps the customized slot palette synchronized with data', async ({page}) => {
     await page.goto('/demos/features/charts?dataset=baseline');
     const wrapper = page.locator('#chart-refresh');
+    await page.evaluate(() => {
+        window.chartRefreshEvents = [];
+        for (const type of ['htmx:afterSwap', 'htmx:afterSettle']) {
+            document.addEventListener(type, event => {
+                if (event.detail.target?.id === 'chart-refresh')
+                    window.chartRefreshEvents.push({type, url: event.detail.xhr.responseURL});
+            });
+        }
+    });
+    const expectedEvents = [];
     for (const dataset of ['comparison', 'baseline', 'comparison']) {
-        const response = page.waitForResponse(response => response.url().includes(`/demos/fragments/charts?dataset=${dataset}`));
         await wrapper.locator('select').selectOption(dataset);
-        await wrapper.getByRole('button', {name: 'Refresh chart'}).click();
-        expect((await response).status()).toBe(200);
+        const [response] = await Promise.all([
+            page.waitForResponse(response => response.url() ===
+                `http://127.0.0.1:18080/demos/fragments/charts?dataset=${dataset}`),
+            wrapper.getByRole('button', {name: 'Refresh chart'}).click()
+        ]);
+        expect(response.status()).toBe(200);
+        expect(response.request().headers()['hx-request']).toBe('true');
+        expectedEvents.push(...['htmx:afterSwap', 'htmx:afterSettle'].map(type => ({type, url: response.url()})));
+        await expect.poll(() => page.evaluate(() => window.chartRefreshEvents)).toEqual(expectedEvents);
         await expect(page.locator('#chart-refresh')).toHaveCount(1);
         await expect(page.locator('#chart-refresh table tbody tr').first().locator('td').first())
             .toHaveText(dataset === 'comparison' ? '14.0' : '18.0');
@@ -132,7 +148,7 @@ test('existing HTMX refresh keeps the customized slot palette synchronized with 
         const swatch = await paint(page, page.locator('#chart-refresh .sp-chart .sp-chart-legend [data-series-index="0"]').first());
         expect(mark.mark).toBe('rgb(36, 92, 72)');
         expect(swatch.background).toBe(mark.mark);
-        expect(await page.locator('#chart-refresh')).toHaveCount(1);
+        await expect(page.locator('#chart-refresh')).toHaveCount(1);
     }
 });
 
