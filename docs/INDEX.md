@@ -36,6 +36,7 @@ the two runnable tutorials, HTTP serving, then an application task.
 
 - [Reference overview](reference/README.md)
 - [Rendering API and contracts](reference/rendering.md)
+- [Server-rendered SVG charts](reference/svg-charts.md)
 - [Build requirements and assets](reference/build-and-assets.md)
 - [Beta status, known issues, and support](reference/build-and-assets.md#beta-status-known-issues-and-support)
 

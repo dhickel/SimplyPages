@@ -17,6 +17,7 @@ public final class DemoNavigation {
         category("Components", "Display & data", "/demos/components/display-data", "Cards, tables, status indicators and accessible dialogs."),
         category("Components", "Navigation", "/demos/components/navigation", "Links, breadcrumbs, menus and account displays."),
         category("Components", "Media", "/demos/components/media", "Local images, galleries, audio and video."),
+        category("Components", "Charts", "/demos/components/charts", "Responsive SVG bars, lines, pies, donuts and numeric scatter plots.", "barchart", "linechart", "piechart", "scatterchart"),
         category("Components", "Page layout", "/demos/layout", "Compose responsive pages with rows, columns and grids."),
         category("Composed modules", "Reading & content", "/demos/modules/reading", "Articles, quotations, lists and a content timeline.", "content", "rich-content", "quote", "simple-list", "timeline", "dynamic-list"),
         category("Composed modules", "Data & insights", "/demos/modules/insights", "Typed tables, comparisons, metrics and request-owned data.", "data", "stats", "comparison", "dynamic-table"),
@@ -34,7 +35,8 @@ public final class DemoNavigation {
     private DemoNavigation() {}
     public static List<Category> categories() { return CATEGORIES; }
     public static Category current(String path) {
-        return CATEGORIES.stream().filter(c -> c.route().equals(path) || c.members().stream()
+        return CATEGORIES.stream().filter(c -> c.route().equals(path)
+            || (c.route().equals("/demos/components/charts") && path.equals("/demos/features/charts")) || c.members().stream()
             .anyMatch(m -> path.equals(c.route().substring(0, c.route().lastIndexOf('/') + 1) + m)))
             .findFirst().orElse(null);
     }
@@ -66,7 +68,10 @@ public final class DemoNavigation {
                     FeatureCatalog.contracts().stream().filter(c -> c.feature().equals(feature.equals("htmx") ? "templates" : feature))
                         .map(FeatureCatalog.Contract::anchor).distinct()
                         .filter(anchor -> examples.stream().noneMatch(e -> e.id().equals(anchor)))
-                        .forEach(anchor -> sections.withChild(Link.create(category.route() + "#" + anchor, sectionLabel(anchor))));
+                        .forEach(anchor -> sections.withChild(Link.create(
+                            (feature.equals("charts") ? "/demos/features/charts" : category.route()) + "#" + anchor, sectionLabel(anchor))));
+                    if (category.route().equals("/demos/components/charts"))
+                        sections.withChild(Link.create("/demos/features/charts#chart-families", sectionLabel("chart-families")));
                     group.withChild(sections);
                 }
             }
@@ -81,6 +86,8 @@ public final class DemoNavigation {
     }
     private static String sectionLabel(String anchor) {
         return switch (anchor) {
+            case "chart-data" -> "Compiled slot data";
+            case "chart-families" -> "Chart families";
             case "typed-slots" -> "Typed slots";
             case "module-entries" -> "Module entries";
             case "bound-context" -> "Bound context";

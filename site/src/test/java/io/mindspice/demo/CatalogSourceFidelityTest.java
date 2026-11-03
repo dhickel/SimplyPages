@@ -24,6 +24,7 @@ class CatalogSourceFidelityTest {
         import io.mindspice.simplypages.layout.*;
         import io.mindspice.simplypages.modules.*;
         import io.mindspice.simplypages.builders.*;
+        import io.mindspice.simplypages.charts.*;
         import io.mindspice.simplypages.editing.*;
         """;
 
@@ -53,7 +54,7 @@ class CatalogSourceFidelityTest {
             String actual = result instanceof Component c ? c.render() : result.toString();
             assertEquals(normalize(entries.get(i).preview().get().render()), normalize(actual), entries.get(i).destination());
         }
-        assertEquals(70, entries.size(), "All inline specimens must be exercised; linked full documents are checked separately");
+        assertEquals(74, entries.size(), "All inline specimens must be exercised; linked full documents are checked separately");
     }
 
     @Test void fullDocumentListingsReproduceTheirIsolatedBuilderRoutes() throws Exception {

@@ -17,6 +17,7 @@
 
     <modules>
         <module>simplypages</module>
+        <module>simplypages-charts</module>
         <module>site</module>
     </modules>
 

@@ -61,18 +61,32 @@ test('catalog destinations, source, exact docs and native generated API all reso
         const html = await response.text();
         expect(html, target).toContain(`id="${anchor}"`);
     }
-    for (const route of ['/demos/components/text-structure','/demos/components/forms','/demos/components/display-data','/demos/components/navigation','/demos/components/media','/demos/layout']) {
+    for (const route of ['/demos/components/text-structure','/demos/components/forms','/demos/components/display-data','/demos/components/navigation','/demos/components/media','/demos/layout','/demos/components/charts','/demos/features/charts']) {
         await page.goto(route);
         const refs = await page.locator('.sp-site-reference-links a').evaluateAll(links => [...new Set(links.map(a => a.pathname))]);
         for (const ref of refs) expect((await page.request.get(ref)).status(), ref).toBe(200);
     }
-    await page.goto('/javadocs/index.html');
-    await expect(page.getByRole('link', {name:'Back to SimplyPages'})).toBeVisible();
-    await page.getByRole('link', {name:'Search',exact:true}).click();
-    const search = page.locator('input[type="text"],input[type="search"]').first();
-    await search.fill('ContentModule');
-    await expect(page.locator('a[href$="/ContentModule.html"]').first()).toBeVisible();
-    await expect(page.locator('iframe')).toHaveCount(0);
+    await page.goto('/api');
+    for (const root of ['/javadocs', '/javadocs-charts'])
+        await expect(page.locator(`a[href="${root}/index.html"]`)).toBeVisible();
+    for (const [root, query, target] of [
+        ['/javadocs', 'ContentModule', 'io/mindspice/simplypages/modules/ContentModule.html'],
+        ['/javadocs-charts', 'BarChart', 'io/mindspice/simplypages/charts/BarChart.html']
+    ]) {
+        expect((await page.goto(`${root}/index.html`)).status()).toBe(200);
+        await expect(page.getByRole('link', {name:'Back to SimplyPages'})).toBeVisible();
+        await page.getByRole('link', {name:/^search$/i}).click();
+        await expect(page).toHaveURL(`${root}/search.html`);
+        const search = page.locator('input[type="text"],input[type="search"]').first();
+        await search.fill(query);
+        const result = page.locator(`a[href="${target}"]`);
+        await expect(result).toBeVisible();
+        await expect(result).toHaveText(query);
+        await expect(page.locator('iframe')).toHaveCount(0);
+        await result.click();
+        await expect(page).toHaveURL(`${root}/${target}`);
+        await expect(page.getByRole('heading', {name:`Class ${query}`, exact:true})).toBeVisible();
+    }
 });
 
 test('real forms, typed templates, dynamic modules, safety, dialog and protected reset', async ({page}) => {

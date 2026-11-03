@@ -29,7 +29,7 @@ solving tasks with how-to guides, looking up reference facts, and understanding 
 - [Forum browser](how-to/build-a-forum.md): topics and paginated comments.
 - [User-editable pages](how-to/build-user-editable-pages.md): owner-authorized modal editing.
 - [Chat panel](how-to/add-chat.md): session-local messages with working HTMX polling.
-- [Dashboard](how-to/build-a-dashboard.md): metrics, table, and responsive cards.
+- [Dashboard](how-to/build-a-dashboard.md): metrics, table, and responsive cards; see also [SVG charts](reference/svg-charts.md).
 - [Server-validated forms](how-to/handle-form-submissions.md): errors, retained input, and confirmation.
 
 SimplyPages supplies rendering and UI composition. Your application owns identity,
@@ -41,7 +41,7 @@ its prerequisites and whether its example state is local or nondurable.
 The checkout builds `io.mindspice:simplypages:1.2.1`. Use **JDK 21 or later** to build and run it.
 Install the library locally with `./mvnw -pl simplypages install`. GitHub release `v1.2.1`
 provides the library artifacts; they are not published to Maven Central. The library and
-Spring Boot 4.1.1 site both target Java 21 bytecode.
+Spring Boot 4.1.1 site target Java 21 bytecode. Optional charts are built from this checkout with `./mvnw -pl simplypages-charts -am install`; the remote `v1.2.1` tag predates them. See [chart installation](reference/svg-charts.md#install-from-this-checkout).
 
 This is a controlled beta. Read the [known issues and support boundaries](reference/build-and-assets.md#beta-status-known-issues-and-support)
 for open defects, the local Chromium baseline, and current site limitations before adoption.

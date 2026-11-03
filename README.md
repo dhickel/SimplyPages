@@ -79,6 +79,10 @@ and POM; the release is not published to Maven Central.
 </dependency>
 ```
 
+### Optional SVG charts
+
+Build charts from this checkout with `./mvnw -pl simplypages-charts -am install`, then depend on `io.mindspice:simplypages-charts:1.2.1`; core is transitive. The existing remote `v1.2.1` tag predates charts, so it does not provide this artifact through JitPack or the release. See the [SVG charts reference](docs/reference/svg-charts.md) for examples and constraints.
+
 ## Requirements
 
 - Build tool: use the checked-in Maven wrapper (`./mvnw`).
@@ -278,10 +282,10 @@ Start at the [documentation home](docs/README.md), organized by reader need:
 The [complete index](docs/INDEX.md) includes the existing topic-based guides.
 The official site groups working examples at `/demos`: components, layout, modules,
 builders, and feature integrations. Its explicit source-checked catalog covers 141 public
-types: 49 components/layout types, 19 modules, 6 builders, and 67 supporting contracts.
+core types: 49 components/layout types, 19 modules, 6 builders, and 67 supporting contracts. The optional charts module adds four components and six data/options records, for 151 catalog types total.
 These counts describe the catalog scope, not a quality or production-readiness metric.
 The running site serves bundled guides at `/docs`; `/api` links to the native generated
-Javadocs at `/javadocs/index.html`.
+Javadocs at `/javadocs/index.html` and chart Javadocs at `/javadocs-charts/index.html`.
 
 Editing and forum use temporary, session-owned sandboxes; chat has its own session-owned
 conversation. The site implements same-origin and CSRF checks and browser token wiring.
@@ -300,7 +304,7 @@ reset; chat uses its own Start New control. Actions are not automatically replay
 java -jar site/target/simplypages-site.jar
 ```
 
-Use the checksum-pinned Maven wrapper with JDK 21 or later for both modules, which target Java 21
+Use the checksum-pinned Maven wrapper with JDK 21 or later for all modules, which target Java 21
 bytecode. `build-site.sh` skips tests,
 cleans and packages the reactor, then uses Python 3 to verify packaged docs and API resource
 inventories and bytes. Python is not required to run the portable JAR. Because skipped tests do

@@ -1,8 +1,8 @@
 # Build, test, and browse the documentation
 
 From the repository root, use JDK 21 or later and the repository's official Maven Wrapper 3.3.4
-(`only-script`, checksum-pinned Maven 3.10.0). The reactor and both module POMs enforce the
-tool versions, even when built independently. Both modules target Java 21 bytecode and require
+(`only-script`, checksum-pinned Maven 3.10.0). The reactor and module POMs enforce the
+tool versions, even when built independently. All modules target Java 21 bytecode and require
 Java 21 or later at runtime.
 
 To package and run the site locally:
@@ -18,7 +18,7 @@ inventories and bytes. Python is not required for library Maven builds or to run
 and forwards to this local build; it does not deploy remotely.
 
 Open [the local site](http://localhost:8080/), [documentation](http://localhost:8080/docs),
-and [Javadocs](http://localhost:8080/javadocs/index.html).
+[core Javadocs](http://localhost:8080/javadocs/index.html), and [chart Javadocs](http://localhost:8080/javadocs-charts/index.html).
 
 ## Run relevant tests
 
@@ -29,7 +29,7 @@ and [Javadocs](http://localhost:8080/javadocs/index.html).
 ./mvnw -pl site -am -Dtest=DocumentationIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
-The reactor builds the library before the site, generates Javadocs, and copies documentation
+The reactor builds core and charts before the site, generates both Javadoc sets, and copies documentation
 into the site resources. Run a reactor build after changing shared code or docs; a site-only
 run can otherwise consume an older installed library or older generated documentation.
 

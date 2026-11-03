@@ -36,7 +36,7 @@ Owns the Spring Boot official project site and framework demonstrations. Source 
 
 Keep the shared top navigation and the card-led home with forest, teal and ochre accents. Demo pages have a grouped sticky left rail on desktop and a native disclosure at widths of 900px or less. The mobile script closes it initially, supports Escape and focus restoration, and closes it for same-page subsection navigation; without JavaScript, native disclosure and ordinary links remain usable. Expose the current category and its subsection anchors. Navigation uses document links, not HTMX swaps, so chat initializes its script and SSE in the current document; this is not a framework bootstrap change.
 
-Grouped destinations are `/demos/modules/{reading,insights,interaction,storytelling}` and `/demos/builders/composition`. Existing individual example routes and anchors remain valid; editable and chat module aliases retain their feature redirects. Preserve all 141 catalog types, including 19 modules and 6 builders, and source-fidelity coverage. Site presentation does not change security, sandbox state or public library APIs.
+Grouped destinations are `/demos/modules/{reading,insights,interaction,storytelling}` and `/demos/builders/composition`. Existing individual example routes and anchors remain valid; editable and chat module aliases retain their feature redirects. Preserve all 151 catalog types: 141 core types, including 19 modules and 6 builders, plus four chart components and six chart records, and source-fidelity coverage. Chart examples live at `/demos/components/charts` and slot refresh at `/demos/features/charts`; serve chart Javadocs at `/javadocs-charts/index.html`. Site presentation does not change security, sandbox state or public library APIs.
 
 ## Site snippet highlighting
 
@@ -78,7 +78,7 @@ The current site defaults to `server.address=127.0.0.1`; disclose temporary, non
 - Sanity checks for any new major demo route
 
 ## Dependencies
-- Depends on `simplypages` published module APIs.
+- Depends on `simplypages` and optional `simplypages-charts` module APIs; charts depend only on core, never the reverse.
 - Demo integration uses Boot 4.1.1, Spring MVC 7.0.9, Servlet 6.1, modular webmvc/webmvc-test starters, and Boot-managed webjars-locator-lite 1.1.4 for versionless unmodified HTMX 2.0.11. The site uses parent-property overrides `jackson-bom.version=3.1.7` and `tomcat.version=11.0.27`; Jackson annotations remain 2.21. This is not an unmodified vendor-tested Boot dependency set or a security/support certification. Do not retain locator-core/ClassGraph or add Jackson 2 databind fallback; the test launcher uses Jackson 3. Production servlet listener/filter registration imports retain their existing packages.
 - Require JDK 21 or later at runtime and keep Java 21 bytecode for both library and site. Use the checksum-pinned Maven wrapper; this module independently enforces the tool versions. Preserve the relevant editing/session/SSE behavior while replacing shared state; the separate terminal-completion fix does not resolve all shutdown timeout warnings.
 - Full/template shell-owned legacy client defaults precede deferred custom JS; explicit upstream meta/custom overrides win. Body/manual/disabled hosts own configuration. The bounded framework Form-header hook is compatibility, not demo endpoint security or CSRF verification.
