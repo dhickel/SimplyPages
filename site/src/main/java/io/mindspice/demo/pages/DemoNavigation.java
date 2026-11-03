@@ -70,8 +70,12 @@ public final class DemoNavigation {
                         .filter(anchor -> examples.stream().noneMatch(e -> e.id().equals(anchor)))
                         .forEach(anchor -> sections.withChild(Link.create(
                             (feature.equals("charts") ? "/demos/features/charts" : category.route()) + "#" + anchor, sectionLabel(anchor))));
-                    if (category.route().equals("/demos/components/charts"))
+                    if (category.route().equals("/demos/components/charts")) {
                         sections.withChild(Link.create("/demos/features/charts#chart-families", sectionLabel("chart-families")));
+                        sections.withChild(Link.create("/demos/features/charts#chart-colors", sectionLabel("chart-colors")));
+                        sections.withChild(Link.create("/demos/features/charts#chart-stacking", sectionLabel("chart-stacking")));
+                        sections.withChild(Link.create("/demos/features/charts#chart-compact", sectionLabel("chart-compact")));
+                    }
                     group.withChild(sections);
                 }
             }
@@ -88,6 +92,9 @@ public final class DemoNavigation {
         return switch (anchor) {
             case "chart-data" -> "Compiled slot data";
             case "chart-families" -> "Chart families";
+            case "chart-colors" -> "Custom colors";
+            case "chart-stacking" -> "Stacked bars";
+            case "chart-compact" -> "Compact lines";
             case "typed-slots" -> "Typed slots";
             case "module-entries" -> "Module entries";
             case "bound-context" -> "Bound context";

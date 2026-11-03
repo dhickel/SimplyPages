@@ -28,6 +28,9 @@ class ChartExamplesTest {
         var comparison = Jsoup.parse(ChartExamples.render("comparison"));
         assertNotNull(baseline.getElementById("chart-data"));
         assertNotNull(baseline.getElementById("chart-families"));
+        for (String id : List.of("chart-colors", "chart-stacking", "chart-compact"))
+            assertNotNull(baseline.getElementById(id), id);
+        assertEquals(4, baseline.select("#chart-colors-preview > .sp-chart-demo-item").size());
         assertEquals("baseline", baseline.selectFirst("#chart-refresh option[selected]").attr("value"));
         assertEquals("comparison", comparison.selectFirst("#chart-refresh option[selected]").attr("value"));
         assertTrue(baseline.select("#chart-refresh svg").size() >= 1);
@@ -37,11 +40,35 @@ class ChartExamplesTest {
         assertNotEquals(ChartExamples.refresh("baseline"), ChartExamples.refresh("comparison"));
     }
 
-    @Test void displayedSlotAndFamilyListingsCompileAndMatchTheirPreviews() throws Exception {
+    @Test void enhancementPreviewsPreserveExactStackedValuesAndCompactAccessibility() {
+        var doc = Jsoup.parse(ChartExamples.render("baseline"));
+        String[][] expected = {{"10.0", "5.0", "-2.0"}, {"-6.0", "4.0", "3.0"},
+            {"8.0", "-3.0", "5.0"}, {"-4.0", "2.0", "-1.0"}};
+        for (String id : List.of("chart-stacking-grouped", "chart-stacking-stacked")) {
+            var rows = doc.select("#" + id + " table tbody tr");
+            assertEquals(4, rows.size(), id);
+            for (int row = 0; row < expected.length; row++)
+                assertArrayEquals(expected[row], rows.get(row).select("td").eachText().toArray(String[]::new), id + " row " + row);
+        }
+        assertEquals(128, doc.select("#chart-compact-dense table tbody tr").size());
+        assertEquals(0, doc.select("#chart-compact-dense .sp-chart-legend").size());
+        assertEquals(0, doc.select("#chart-compact-dense svg circle").size());
+        assertEquals(1, doc.select("#chart-compact-singleton svg circle").size());
+        assertEquals(0, doc.select("#chart-compact-dense svg line[stroke='#e5e7eb']").size());
+        assertTrue(doc.select("#chart-compact-dense svg line[stroke='#374151']").size() >= 2);
+        assertTrue(doc.select("#chart-compact-dense svg text").size() > 4);
+    }
+
+    @Test void displayedSlotFamilyAndEnhancementListingsCompileAndMatchTheirPreviews() throws Exception {
         var page = Jsoup.parse(ChartExamples.render("baseline"));
         String slot = page.selectFirst("#chart-data .code-block code").wholeText();
         String families = page.selectFirst("#chart-families .code-block code").wholeText();
-        Class<?> listing = compile("ChartListings", IMPORTS + "public class ChartListings {" + slot + families + "}");
+        String colors = page.selectFirst("#chart-colors .code-block code").wholeText();
+        String stacking = page.selectFirst("#chart-stacking .code-block code").wholeText();
+        String compact = page.selectFirst("#chart-compact .code-block code").wholeText();
+        assertTrue(slot.contains(".withColors(\"#245c48\", \"#b5742b\").compile()"));
+        Class<?> listing = compile("ChartListings", IMPORTS + "public class ChartListings {" + slot + families
+            + colors + stacking + compact + "}");
         var chartField = listing.getDeclaredField("CHART");
         assertTrue(java.lang.reflect.Modifier.isStatic(chartField.getModifiers()));
         assertTrue(java.lang.reflect.Modifier.isFinal(chartField.getModifiers()));
@@ -51,6 +78,15 @@ class ChartExamplesTest {
         }
         String familiesActual = ((Component) listing.getMethod("chartFamilies").invoke(null)).render();
         assertEquals(normalize(ChartExamples.chartFamilies().render()), normalize(familiesActual));
+        for (String method : List.of("customizationPreview", "stackedPreview", "compactPreview")) {
+            String actual = ((Component) listing.getMethod(method).invoke(null)).render();
+            String expected = switch (method) {
+                case "customizationPreview" -> ChartExamples.customizationPreview().render();
+                case "stackedPreview" -> ChartExamples.stackedPreview().render();
+                default -> ChartExamples.compactPreview().render();
+            };
+            assertEquals(normalize(expected), normalize(actual), method);
+        }
     }
 
     @Test void chartInputsRemainEscapedAtTheChartBoundary() {
