@@ -172,6 +172,10 @@ request-owned components as above, or use slots/templates where the structure
 and sharing contract genuinely fit. SimplyPages provides presentation, not a
 dashboard database, refresh scheduler, or authorization service.
 
+## Optional charts
+
+For a graphical view of the same authorized snapshot, see the [SVG charts reference](../reference/svg-charts.md). Charts are a separate locally built dependency; this controller and its compiled example do not require it. Your application owns any refresh endpoint and its security.
+
 ## Related references
 
 - [Layout reference](../core/02-layout-page-row-column-grid.md)

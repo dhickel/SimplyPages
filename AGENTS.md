@@ -59,8 +59,12 @@ SimplyPages is an active internal Java-first SSR framework for building data-hea
 - Template sharing requires retained custom delegates to be safe to share
 - Prefer slot-driven rendering for request-time dynamic content over mutating built module structure
 
+### Optional SVG Charts
+- `simplypages-charts` is a separate opt-in artifact depending only on core 1.2.1; core never depends on charts. Build this checkout with `./mvnw -pl simplypages-charts -am install`; the remote v1.2.1 tag predates charts.
+- Four immutable server SVG chart components support direct and typed slot data, accessible native disclosure tables and responsive output without chart JS or an external stylesheet. See `simplypages-charts/AGENTS.md` and `docs/reference/svg-charts.md` for rendering, validation and ownership boundaries.
+
 ### Official Site Contract
-- `site` is the official project website module, with demonstrations at `/demos`, packaged documentation at `/docs`, and a Java API entry at `/api` linking to native Javadocs. Validate changes locally as specified below.
+- `site` is the official project website module, with demonstrations at `/demos`, packaged documentation at `/docs`, and a Java API entry at `/api` linking to core and charts native Javadocs (`/javadocs/index.html` and `/javadocs-charts/index.html`). Validate changes locally as specified below.
 - The site retains its shared top navigation and uses forest, teal and ochre accents with a card-led home. Demo pages use a grouped sticky left rail on desktop and a native disclosure at 900px and below; ordinary document links preserve chat's current-document bootstrap and SSE. Keep individual example URLs and anchors, catalog coverage and source fidelity intact.
 - Editing, forum, and chat use bounded temporary session-owned state with server-side ownership and same-origin/CSRF protection; browser token and form wiring is implemented. Simulated roles are not authentication, and the site is not a production security example.
 - `./build-site.sh` creates a local executable artifact with tests skipped and verifies packaged documentation/API inventories and bytes. `./deploy.sh` only forwards without arguments to that local build; it never deploys remotely.
@@ -89,6 +93,7 @@ SimplyPages is an active internal Java-first SSR framework for building data-hea
 - `modules`: high-level composed feature modules
 - `editing`: editing contracts, helpers, auth wrappers, validation and edit flow utilities
 - `builders`: shell and navigation builders for app scaffolding
+- `simplypages-charts`: optional server-rendered SVG charts, dependent on core only
 - `site`: official project website and framework demonstrations; Java packages retain `io.mindspice.demo`
 
 Package-specific operational rules live in package-level `AGENTS.md` files.
@@ -171,7 +176,7 @@ cd site && ../mvnw spring-boot:run
 - Patterns: `docs/patterns/01-static-page-serving-patterns.md`, `docs/patterns/02-dynamic-fragment-caching-patterns.md`, `docs/patterns/03-htmx-endpoint-and-swap-patterns.md`, `docs/patterns/04-editing-workflows-owner-user-approval.md`, `docs/patterns/05-forum-helper-implementation-and-customization.md`, `docs/patterns/06-chat-helper-sse-and-ws-hooks.md`, `docs/patterns/07-chat-conversation-scoping-and-authorization-patterns.md`, `docs/patterns/08-static-content-helper-markdown-directory-pipeline.md`
 - Security: `docs/security/01-security-boundaries-and-safe-rendering.md`, `docs/security/02-authwrapper-authorizationchecker-integration.md`
 - Operations: `docs/operations/01-performance-threading-and-cache-lifecycles.md`, `docs/operations/02-testing-and-troubleshooting-playbook.md`, `docs/operations/03-writing-tests-for-components-and-modules.md`, `docs/operations/04-migrating-to-1.0.1.md`
-- Reference: `docs/reference/components-and-modules-catalog.md`, `docs/reference/builders-shell-nav-banner-accountbar.md`, `docs/reference/forum-helper-api-reference.md`, `docs/reference/chat-helper-api-reference.md`, `docs/reference/content-helper-api-reference.md`, `docs/reference/editing-api-reference.md`
+- Reference: `docs/reference/svg-charts.md`, `docs/reference/components-and-modules-catalog.md`, `docs/reference/builders-shell-nav-banner-accountbar.md`, `docs/reference/forum-helper-api-reference.md`, `docs/reference/chat-helper-api-reference.md`, `docs/reference/content-helper-api-reference.md`, `docs/reference/editing-api-reference.md`
 
 ## Documentation Sync Requirement
 - Any API-surface change or major internal behavior change must trigger a docs review.

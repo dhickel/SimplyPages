@@ -9,6 +9,7 @@ These values describe this checkout, version `1.2.1`.
 | Compiler target | Java 21 bytecode for library and site |
 | Build entry point | Official Maven Wrapper 3.3.4, `only-script`; checksum-pinned Maven 3.10.0 via `./mvnw` |
 | Library module | `simplypages` |
+| Optional chart module | `simplypages-charts`, depending on core 1.2.1 |
 | Site module | `site` (`simplypages-site`), Spring Boot 4.1.1 / Spring MVC 7.0.9 / Servlet 6.1 |
 | Framework CSS | `/css/framework.css` |
 | Framework JavaScript | `/js/framework.js` |
@@ -16,7 +17,7 @@ These values describe this checkout, version `1.2.1`.
 | Bundled HTMX version | 2.0.11, unmodified `org.webjars.npm:htmx.org` WebJar |
 | Site WebJars locator | `org.webjars:webjars-locator-lite`, Boot-managed 1.1.4 |
 | Documentation browser | `/docs` |
-| Java API entry | `/api`, linking to native Javadocs at `/javadocs/index.html` |
+| Java API entry | `/api`, linking to core `/javadocs/index.html` and charts `/javadocs-charts/index.html` |
 
 `ShellBuilder` emits framework CSS before custom CSS and deferred scripts in this order:
 HTMX when enabled, framework JavaScript, custom JavaScript. Serving these URLs is the host
@@ -101,22 +102,24 @@ are unchanged. Exact JSON representability is broader than legal browser HTTP-he
 ## Build outputs
 
 - Library JAR: `simplypages/target/simplypages-1.2.1.jar`
+- Chart JAR: `simplypages-charts/target/simplypages-charts-1.2.1.jar`
 - Executable site JAR: `site/target/simplypages-site.jar`
 - Generated API docs: `simplypages/target/reports/apidocs/`
 - Packaged guide source: `site/target/classes/static/docs/`
 - Packaged API docs: `site/target/classes/static/javadocs/`
+- Chart API docs: `simplypages-charts/target/reports/apidocs/`, copied to `site/target/classes/static/javadocs-charts/`
 
 The reactor and each independent module POM enforce JDK `[21,)` and Maven `[3.10.0,4)`.
-Both modules target Java 21 class files (major version 65), including when built with a later JDK.
+All modules target Java 21 class files (major version 65), including when built with a later JDK.
 Use the wrapper rather than a system Maven.
 
-The POMs pin build plugins and output timestamps. The library attaches source and Javadoc
+The POMs pin build plugins and output timestamps. Core and charts attach source and Javadoc
 JARs at package time. Javadoc uses `all,-missing` with warnings fatal: structural lint is
 required, but missing API prose is not a build failure or evidence of complete documentation.
 
 The site build checks that generated Javadocs are present. `./build-site.sh` runs a clean
 reactor package with tests skipped and uses Python 3 to verify the exact docs and Javadoc
-inventories and bytes in the executable JAR. Python is not required to run that portable JAR;
+inventories and bytes for both core and charts in the executable JAR. Python is not required to run that portable JAR;
 skipped tests do not produce the fixtures required by the browser harness. Run it locally with `java -jar site/target/simplypages-site.jar`.
 `./deploy.sh` accepts no arguments and forwards to the local build; it never deploys remotely.
 Use a reactor build such as `./mvnw clean install` before running the site independently. `./mvnw clean verify` runs the
@@ -125,7 +128,7 @@ Maven verification lifecycle; browser tests are a separate command in the
 SBOM, continuous security, or remote CI acceptance gate claimed here. Public artifact
 publication to Maven Central is not part of this release. Install the library locally or use
 your team's artifact repository. GitHub release `v1.2.1` provides the library JAR, sources,
-Javadocs, and POM; it does not deploy the website.
+Javadocs, and POM; it does not deploy the website. The remote tag predates charts and does not publish them. Build this checkout with `./mvnw -pl simplypages-charts -am install` for `io.mindspice:simplypages-charts:1.2.1`; core is transitive. See the [charts reference](svg-charts.md).
 
 ## Beta status, known issues, and support
 
