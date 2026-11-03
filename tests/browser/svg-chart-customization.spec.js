@@ -65,11 +65,19 @@ test('host CSS variables override marks and legend swatches without leaking to a
             --sp-chart-color-1: #44556680 !important;
         }
     `});
+    const expectedAlphaColor = await page.evaluate(() => {
+        const reference = document.createElement('span');
+        reference.style.setProperty('color', '#44556680', 'important');
+        document.body.append(reference);
+        const color = getComputedStyle(reference).color;
+        reference.remove();
+        return color;
+    });
     await expect.poll(async () => (await paint(page, page.locator('#chart-colors-bar .sp-chart svg [data-series-index="0"]').first())).mark)
         .toBe('rgb(17, 34, 51)');
     await expect.poll(async () => (await paint(page, page.locator('#chart-colors-bar .sp-chart svg [data-series-index="1"]').first())).mark)
-        .toBe('rgba(68, 85, 102, 0.502)');
-    await assertPalette(page, {0: 'rgb(17, 34, 51)', 1: 'rgba(68, 85, 102, 0.502)', 2: 'rgb(36, 92, 72)'});
+        .toBe(expectedAlphaColor);
+    await assertPalette(page, {0: 'rgb(17, 34, 51)', 1: expectedAlphaColor, 2: 'rgb(36, 92, 72)'});
     expect(await paint(page, page.locator('#chart-families .sp-chart svg [data-series-index="0"]').first())).toEqual(originalFamilyPaint);
 });
 
