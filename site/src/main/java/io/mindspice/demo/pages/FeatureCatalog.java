@@ -9,7 +9,10 @@ import java.util.*;
 public final class FeatureCatalog {
     public record Contract(String symbol, String feature, String anchor, String docs) {
         public String destination() { return "/demos/features/" + feature + "#" + anchor; }
-        public String api() { return "/javadocs/" + symbol.replace('.', '/') + ".html"; }
+        public String api() {
+            String root = symbol.startsWith("io.mindspice.simplypages.charts.") ? "/javadocs-charts/" : "/javadocs/";
+            return root + symbol.replace('.', '/') + ".html";
+        }
         public String name() { return symbol.substring(symbol.lastIndexOf('.') + 1); }
     }
     private static final List<Contract> CONTRACTS = new ArrayList<>();
@@ -38,6 +41,8 @@ public final class FeatureCatalog {
         group("components.forum.comments", "forum", "forum-main", "reference/forum-helper-api-reference.md", "DefaultForumCommentComponent ForumCommentComponent ForumCommentData ForumCommentRenderer");
         group("components.forum.topics", "forum", "forum-main", "reference/forum-helper-api-reference.md", "DefaultForumTopicComponent ForumTopicComponent ForumTopicData ForumTopicRenderer ForumTopicTitleLink");
         group("components.forum.tags", "forum", "forum-main", "reference/forum-helper-api-reference.md", "ForumTagParser ForumTagResolver ForumTagResolverRegistry ForumTagResolvers Tag TagType");
+        group("charts", "charts", "chart-data", "reference/svg-charts.md",
+            "ChartOptions ChartSeries CategoricalData DataPoint ScatterSeries PieSlice");
     }
     private FeatureCatalog() {}
     private static void group(String pkg, String feature, String anchor, String docs, String names) {

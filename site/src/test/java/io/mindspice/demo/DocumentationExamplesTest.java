@@ -1,6 +1,8 @@
 package io.mindspice.demo;
 
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -24,7 +26,8 @@ class DocumentationExamplesTest {
         "build-user-editable-pages", "add-chat", "build-a-dashboard", "handle-form-submissions");
     static final List<String> GUIDES = Stream.concat(
         Stream.of("tutorials/first-page.md", "tutorials/dynamic-page.md",
-            "how-to/serve-pages-and-fragments.md", "operations/03-writing-tests-for-components-and-modules.md"),
+            "how-to/serve-pages-and-fragments.md", "operations/03-writing-tests-for-components-and-modules.md",
+            "reference/svg-charts.md"),
         TASKS.stream().map(name -> "how-to/" + name + ".md")
     ).toList();
     private static final Pattern JAVA = Pattern.compile("(?m)^```java[\\t ]*\\R([\\s\\S]*?)^```[\\t ]*$");
@@ -40,6 +43,25 @@ class DocumentationExamplesTest {
                 assertEquals(1, compiled.classes().size(), "Keep complete example coverage explicit: " + guide);
             }
         }));
+    }
+
+    @Test
+    void completeChartListingRendersAllTypesAndIndependentSlotValues() throws Exception {
+        try (Compilation compiled = compile("reference/svg-charts.md", directory.resolve("charts"))) {
+            Object result = compiled.type("SvgChartsExample").getMethod("renderExamples").invoke(null);
+            assertInstanceOf(List.class, result);
+            List<?> examples = (List<?>) result;
+            assertEquals(7, examples.size());
+            for (Object example : examples) {
+                var doc = Jsoup.parseBodyFragment((String) example);
+                assertEquals(1, doc.select("svg[role=img]").size());
+                assertEquals(1, doc.select("details table").size());
+                assertTrue(doc.select("script, img").isEmpty());
+            }
+            assertEquals(4, Jsoup.parseBodyFragment((String) examples.get(5)).select("table tbody td").size());
+            assertEquals(2, Jsoup.parseBodyFragment((String) examples.get(6)).select("table tbody td").size());
+            assertNotEquals(examples.get(5), examples.get(6));
+        }
     }
 
     static Compilation compile(String guide, Path directory) throws IOException {

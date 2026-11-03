@@ -4,7 +4,7 @@ for (const width of [1440, 1024, 768, 390, 320]) {
     test(`grouped demo navigation and card-led home at ${width}`, async ({page}, testInfo) => {
         await page.setViewportSize({width, height:900});
         await page.goto('/');
-        await expect(page.locator('.sp-site-home .sp-site-category-card')).toHaveCount(6);
+        await expect(page.locator('.sp-site-home .sp-site-category-card')).toHaveCount(7);
         await expect(page.locator('.sp-site-workflow-card')).toHaveCount(3);
         await expect(page.locator('.sp-site-home .sp-site-directory')).toHaveCount(0);
         await expect(page.locator('.sp-site-home-example .content-module')).toBeVisible();

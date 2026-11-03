@@ -52,7 +52,13 @@ public class DemoController {
         String content = SiteCatalog.render(path, request.getParameter("persona"));
         String slug = path.substring(path.lastIndexOf('/') + 1);
         if (content == null && path.startsWith("/demos/features/")) {
-            content = FeatureExamples.render(slug);
+            String dataset = request.getParameter("dataset");
+            if ("charts".equals(slug) && dataset != null && !ChartExamples.isDataset(dataset)) {
+                response.setStatus(400);
+                return page(FeatureExamples.title(slug), path,
+                    Alert.danger("Choose the baseline or comparison chart dataset.").render(), request, response);
+            }
+            content = FeatureExamples.render(slug, dataset);
             if (content != null) content += FeatureCatalog.references(slug);
         }
         if (content == null) {
@@ -140,6 +146,8 @@ public class DemoController {
         Div packages = new Div().withClass("sp-site-api-packages");
         for (String pkg : new String[]{"core", "components", "layout", "modules", "builders", "editing", "components/content", "components/forum", "components/chat"})
             packages.withChild(Link.create("/javadocs/io/mindspice/simplypages/" + pkg + "/package-summary.html", pkg.replace('/', '.') + " →"));
+        packages.withChild(Link.create("/javadocs-charts/index.html", "charts · SVG chart reference →"));
+        packages.withChild(Link.create("/javadocs-charts/io/mindspice/simplypages/charts/package-summary.html", "io.mindspice.simplypages.charts →"));
         content.withChild(packages);
         content.withChild(Link.create("/docs/reference/README.md", "Read the guided reference"));
         return page("Java API", "/api", content.render(), request, response);
@@ -188,6 +196,14 @@ public class DemoController {
     @ResponseBody public String auth(@RequestParam(defaultValue = "false") boolean allow) { return FeatureExamples.auth(allow); }
     @GetMapping(value = "/demos/fragments/time", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody public String time() { return new Paragraph("Server time: " + java.time.Instant.now()).render(); }
+    @GetMapping(value = "/demos/fragments/charts", produces = MediaType.TEXT_HTML_VALUE)
+    @ResponseBody public String charts(@RequestParam(required = false) String dataset, HttpServletResponse response) {
+        if (dataset != null && !ChartExamples.isDataset(dataset)) {
+            response.setStatus(400);
+            return Alert.danger("Choose the baseline or comparison chart dataset.").render();
+        }
+        return ChartExamples.refresh(dataset);
+    }
     @GetMapping(value = "/demos/fragments/modal", produces = MediaType.TEXT_HTML_VALUE)
     @ResponseBody public String modal() {
         return Modal.create().withModalId("catalog-modal").withTitle("A server-rendered dialog")

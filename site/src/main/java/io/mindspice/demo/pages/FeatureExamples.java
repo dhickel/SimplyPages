@@ -18,7 +18,7 @@ public final class FeatureExamples {
     public static final Template CARD = new Div().withId("template-result")
         .withChild(new HtmlTag("h3").withChild(Slot.of(TITLE)))
         .withChild(new Paragraph().withChild(Slot.of(BODY))).compile();
-    public static final List<String> SLUGS = List.of("templates", "htmx", "editing", "static-content", "forum", "chat", "safe-rendering");
+    public static final List<String> SLUGS = List.of("templates", "htmx", "editing", "static-content", "forum", "chat", "charts", "safe-rendering");
     private FeatureExamples() {}
 
     public static String directory() {
@@ -34,11 +34,16 @@ public final class FeatureExamples {
             case "static-content" -> "Markdown content pipeline";
             case "forum" -> "Forum renderers & actions";
             case "chat" -> "Chat & finite SSE";
+            case "charts" -> "Optional SVG charts";
             case "safe-rendering" -> "Safe rendering & application boundaries";
             default -> slug;
         };
     }
     public static String render(String slug) {
+        return render(slug, null);
+    }
+    public static String render(String slug, String dataset) {
+        if ("charts".equals(slug)) return ChartExamples.render(dataset);
         Div root = new Div().withChild(new RawHtml(SiteShell.intro(title(slug), "A coherent working example of the framework's rendering and integration contracts.")));
         switch (slug) {
             case "templates", "htmx" -> {
@@ -530,7 +535,7 @@ public final class FeatureExamples {
                 .withChild(new Div().withClass("sp-site-preview").withAttribute("data-example-preview", "true").withChild(preview))
                 .withChild(Code.block(source).withLanguage("java").withTitle("Java composition")))
             .withChild(new Div().withClass("sp-site-reference-links")
-                .withChild(Link.create("/javadocs/io/mindspice/simplypages/" + api + ".html", "Java API"))
+                .withChild(Link.create(api.startsWith("charts/") ? "/javadocs-charts/io/mindspice/simplypages/" + api + ".html" : "/javadocs/io/mindspice/simplypages/" + api + ".html", "Java API"))
                 .withChild(Link.create(docs, "Documentation")));
     }
 }

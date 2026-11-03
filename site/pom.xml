@@ -18,7 +18,7 @@
     <description>Demo application for SimplyPages</description>
 
     <properties>
-        <!-- Both modules target Java 21 and require Java 21 or newer. -->
+        <!-- All modules target Java 21 and require Java 21 or newer. -->
         <java.version>21</java.version>
         <project.build.outputTimestamp>1792167126</project.build.outputTimestamp>
         <jackson-bom.version>3.1.7</jackson-bom.version>
@@ -30,6 +30,12 @@
         <dependency>
             <groupId>io.mindspice</groupId>
             <artifactId>simplypages</artifactId>
+            <version>1.2.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.mindspice</groupId>
+            <artifactId>simplypages-charts</artifactId>
             <version>1.2.1</version>
         </dependency>
 
@@ -125,6 +131,20 @@
                             </resources>
                         </configuration>
                     </execution>
+                    <execution>
+                        <id>copy-chart-javadocs</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>copy-resources</goal></goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/classes/static/javadocs-charts</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>${project.basedir}/../simplypages-charts/target/reports/apidocs</directory>
+                                    <filtering>false</filtering>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>
@@ -160,6 +180,11 @@
                                 <fail unless="javadocs.index.present">
                                     Missing Javadocs at ${project.build.directory}/classes/static/javadocs/index.html.
                                     Ensure the simplypages module generated Javadocs and the demo copy-javadocs execution ran.
+                                </fail>
+                                <available file="${project.build.directory}/classes/static/javadocs-charts/index.html"
+                                           property="chart.javadocs.index.present"/>
+                                <fail unless="chart.javadocs.index.present">
+                                    Missing chart Javadocs. Build simplypages-charts and run copy-chart-javadocs.
                                 </fail>
                             </target>
                         </configuration>

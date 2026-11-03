@@ -12,8 +12,9 @@ jar = Path('site/target/simplypages-site.jar')
 sources = {
     'docs': Path('docs'),
     'javadocs': Path('simplypages/target/reports/apidocs'),
+    'javadocs-charts': Path('simplypages-charts/target/reports/apidocs'),
 }
-required = {'docs': 'README.md', 'javadocs': 'index.html'}
+required = {'docs': 'README.md', 'javadocs': 'index.html', 'javadocs-charts': 'index.html'}
 with ZipFile(jar) as archive:
     names = archive.namelist()
     if len(names) != len(set(names)):

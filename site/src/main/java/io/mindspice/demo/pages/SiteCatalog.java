@@ -2,6 +2,7 @@ package io.mindspice.demo.pages;
 
 import io.mindspice.demo.SiteShell;
 import io.mindspice.simplypages.builders.*;
+import io.mindspice.simplypages.charts.*;
 import io.mindspice.simplypages.components.*;
 import io.mindspice.simplypages.components.display.*;
 import io.mindspice.simplypages.components.forms.*;
@@ -19,11 +20,15 @@ import java.util.function.Supplier;
 public final class SiteCatalog {
     public record Example(Class<?> symbol, String category, String route, String id, String purpose,
                           String source, Supplier<Component> preview, String docs) {
-        public String api() { return "/javadocs/" + symbol.getName().replace('.', '/') + ".html"; }
+        public String api() {
+            String root = symbol.getPackageName().equals("io.mindspice.simplypages.charts") ? "/javadocs-charts/" : "/javadocs/";
+            return root + symbol.getName().replace('.', '/') + ".html";
+        }
         public String destination() { return route + "#" + id; }
     }
     private static final String CATALOG = "/docs/reference/components-and-modules-catalog.md";
     private static final String BUILDERS = "/docs/reference/builders-shell-nav-banner-accountbar.md";
+    private static final String CHARTS = "/docs/reference/svg-charts.md";
     private static final List<Example> EXAMPLES = new ArrayList<>();
     static {
         String text = "/demos/components/text-structure";
@@ -79,6 +84,20 @@ public final class SiteCatalog {
         add(Audio.class, "Media", media, "Play a two-second locally generated tone. Playback is user-initiated.", "Audio.create(\"/media/tone.wav\").withControls()", () -> Audio.create("/media/tone.wav").withControls());
         add(Video.class, "Media", media, "Play a two-second local silent geometric animation.", "Video.create(\"/media/study.mp4\").withControls().withWidth(480)", () -> Video.create("/media/study.mp4").withControls().withWidth(480));
 
+        String charts = "/demos/components/charts";
+        add(BarChart.class, "Charts", charts, "Grouped categorical bars include a negative baseline and a positive comparison.",
+            "BarChart.create(ChartOptions.create(\"Baseline and target\").withDescription(\"Grouped quarterly values\").withSize(720, 400).withAxisLabels(\"Quarter\", \"Value\"), new CategoricalData(List.of(\"Q1\", \"Q2\", \"Q3\", \"Q4\"), List.of(new ChartSeries(\"Baseline\", List.of(-18d, 12d, -8d, 16d)), new ChartSeries(\"Target\", List.of(10d, 22d, 14d, 28d)))))",
+            SiteCatalog::barChartPreview, CHARTS);
+        add(LineChart.class, "Charts", charts, "Multiple lines show independent numeric series over shared categories.",
+            "LineChart.create(ChartOptions.create(\"Quarterly trends\").withDescription(\"Two lines over four quarters\").withSize(720, 400).withAxisLabels(\"Quarter\", \"Value\"), new CategoricalData(List.of(\"Q1\", \"Q2\", \"Q3\", \"Q4\"), List.of(new ChartSeries(\"Revenue\", List.of(18d, 26d, 22d, 31d)), new ChartSeries(\"Cost\", List.of(12d, 17d, 15d, 20d)))))",
+            SiteCatalog::lineChartPreview, CHARTS);
+        add(PieChart.class, "Charts", charts, "The same pie component renders a pie and a donut with explicit titles.",
+            "new Div().withChild(PieChart.create(ChartOptions.create(\"Allocation\").withDescription(\"Whole allocation\"), List.of(new PieSlice(\"Core\", 46), new PieSlice(\"Site\", 34), new PieSlice(\"Charts\", 20)))).withChild(PieChart.create(ChartOptions.create(\"Allocation · donut\").withDescription(\"Hollow center\"), List.of(new PieSlice(\"Core\", 46), new PieSlice(\"Site\", 34), new PieSlice(\"Charts\", 20))).withHoleRatio(.58))",
+            SiteCatalog::pieChartPreview, CHARTS);
+        add(ScatterChart.class, "Charts", charts, "Numeric points compare two named series without a categorical axis.",
+            "ScatterChart.create(ChartOptions.create(\"Observed values\").withDescription(\"Numeric x and y coordinates\").withSize(720, 400).withAxisLabels(\"Input\", \"Output\"), List.of(new ScatterSeries(\"Observed\", List.of(new DataPoint(1, 2), new DataPoint(2, 5), new DataPoint(3, 4), new DataPoint(4, 8))), new ScatterSeries(\"Expected\", List.of(new DataPoint(1, 1), new DataPoint(2, 3), new DataPoint(3, 6), new DataPoint(4, 7)))))",
+            SiteCatalog::scatterChartPreview, CHARTS);
+
         String layout = "/demos/layout";
         add(Container.class, "Layout", layout, "A constrained content container.", "Container.create().withChild(new Paragraph(\"Contained text\"))", () -> Container.create().withChild(new Paragraph("Contained text")));
         add(Section.class, "Layout", layout, "A semantic section around related content.", "Section.create().withChild(Header.H3(\"Section heading\")).withChild(new Paragraph(\"Section content\"))", () -> Section.create().withChild(Header.H3("Section heading")).withChild(new Paragraph("Section content")));
@@ -117,7 +136,10 @@ public final class SiteCatalog {
 
     private SiteCatalog() {}
     private static void add(Class<?> type, String category, String route, String purpose, String source, Supplier<Component> preview) {
-        EXAMPLES.add(new Example(type, category, route, type.getSimpleName().toLowerCase(Locale.ROOT), purpose, source, preview, CATALOG));
+        add(type, category, route, purpose, source, preview, CATALOG);
+    }
+    private static void add(Class<?> type, String category, String route, String purpose, String source, Supplier<Component> preview, String docs) {
+        EXAMPLES.add(new Example(type, category, route, type.getSimpleName().toLowerCase(Locale.ROOT), purpose, source, preview, docs));
     }
     private static void module(Class<?> type, String slug, String purpose, String source, Supplier<Component> preview) {
         add(type, "Modules", "/demos/modules/" + slug, purpose, source, preview);
@@ -163,6 +185,9 @@ public final class SiteCatalog {
         HtmlTag nav = new HtmlTag("nav").withClass("sp-site-local-nav").withAttribute("aria-label", "Examples on this page");
         selected.forEach(e -> nav.withChild(Link.create("#" + e.id(), e.symbol().getSimpleName())));
         root.withChild(nav);
+        if (selected.stream().anyMatch(e -> e.category().equals("Charts"))) {
+            root.withChild(Link.create("/demos/features/charts", "Try slot-driven chart refresh →"));
+        }
         for (Example example : selected) {
             if (example.symbol() == AccountWidget.class && "guest".equals(persona)) {
                 example = new Example(example.symbol(), example.category(), example.route(), example.id(),
@@ -206,6 +231,32 @@ public final class SiteCatalog {
             return "String value = \"Compose, Render\";\nComponent module = " + e.source() + ";\nnew Div().withChild(Form.create().withAction(\"/demos/api/dynamic\").withMethod(Form.Method.POST)\n    .withHxPost(\"/demos/api/dynamic\").withHxTarget(\"#dynamic-result\").withHxSwap(\"outerHTML\")\n    .withChild(new HtmlTag(\"input\", true).withAttribute(\"type\", \"hidden\")\n        .withAttribute(\"name\", \"kind\").withAttribute(\"value\", \"" + kind + "\"))\n    .addField(\"Value\", TextInput.create(\"value\").withValue(value).required())\n    .withChild(Button.submit(\"Update " + kind + "\")))\n    .withChild(new Div().withId(\"dynamic-result\").withAttribute(\"aria-live\", \"polite\").withChild(module));\n// POST /demos/api/dynamic selects the same module with the submitted value.";
         }
         return e.source() + ";";
+    }
+
+    private static ChartOptions chartOptions(String title, String description, String xAxis, String yAxis) {
+        return ChartOptions.create(title).withDescription(description).withSize(720, 400).withAxisLabels(xAxis, yAxis);
+    }
+    private static Component barChartPreview() {
+        return BarChart.create(chartOptions("Baseline and target", "Grouped quarterly values", "Quarter", "Value"),
+            new CategoricalData(List.of("Q1", "Q2", "Q3", "Q4"), List.of(
+                new ChartSeries("Baseline", List.of(-18d, 12d, -8d, 16d)),
+                new ChartSeries("Target", List.of(10d, 22d, 14d, 28d)))));
+    }
+    private static Component lineChartPreview() {
+        return LineChart.create(chartOptions("Quarterly trends", "Two lines over four quarters", "Quarter", "Value"),
+            new CategoricalData(List.of("Q1", "Q2", "Q3", "Q4"), List.of(
+                new ChartSeries("Revenue", List.of(18d, 26d, 22d, 31d)),
+                new ChartSeries("Cost", List.of(12d, 17d, 15d, 20d)))));
+    }
+    private static Component pieChartPreview() {
+        List<PieSlice> slices = List.of(new PieSlice("Core", 46), new PieSlice("Site", 34), new PieSlice("Charts", 20));
+        return new Div().withChild(PieChart.create(ChartOptions.create("Allocation").withDescription("Whole allocation"), slices))
+            .withChild(PieChart.create(ChartOptions.create("Allocation · donut").withDescription("Hollow center"), slices).withHoleRatio(.58));
+    }
+    private static Component scatterChartPreview() {
+        return ScatterChart.create(chartOptions("Observed values", "Numeric x and y coordinates", "Input", "Output"), List.of(
+            new ScatterSeries("Observed", List.of(new DataPoint(1, 2), new DataPoint(2, 5), new DataPoint(3, 4), new DataPoint(4, 8))),
+            new ScatterSeries("Expected", List.of(new DataPoint(1, 1), new DataPoint(2, 3), new DataPoint(3, 6), new DataPoint(4, 7)))));
     }
 
     public static Form previewForm() {
