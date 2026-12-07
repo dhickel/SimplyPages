@@ -4,17 +4,17 @@ The optional `simplypages-charts` module renders grouped and stacked bars, multi
 
 ## Install from this checkout
 
-Use JDK 21 or later and run `./mvnw -pl simplypages-charts -am install` at the repository root. Add this dependency to your application; core `io.mindspice:simplypages:1.2.1` arrives transitively.
+Use JDK 21 or later and run `./mvnw -pl simplypages-charts -am install` at the repository root. Add this dependency to your application; core `io.mindspice:simplypages:1.3.0` arrives transitively.
 
 ```xml
 <dependency>
   <groupId>io.mindspice</groupId>
   <artifactId>simplypages-charts</artifactId>
-  <version>1.2.1</version>
+  <version>1.3.0</version>
 </dependency>
 ```
 
-The existing remote `v1.2.1` tag predates this module. This checkout's charts are not available from that tag or its JitPack build; this is not a Maven Central publication claim.
+The older remote `v1.2.1` tag predates this module; charts are not available from that tag or its JitPack build. GitHub release `v1.3.0` is intended to include binary, sources, and Javadoc JARs and the POM for charts as well as core. This is not a claim of v1.3.0 JitPack or Maven Central availability.
 
 ## Complete example
 

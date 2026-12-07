@@ -60,7 +60,7 @@ SimplyPages is an active internal Java-first SSR framework for building data-hea
 - Prefer slot-driven rendering for request-time dynamic content over mutating built module structure
 
 ### Optional SVG Charts
-- `simplypages-charts` is a separate opt-in artifact depending only on core 1.2.1; core never depends on charts. Build this checkout with `./mvnw -pl simplypages-charts -am install`; the remote v1.2.1 tag predates charts.
+- `simplypages-charts` is a separate opt-in artifact depending only on core 1.3.0; core never depends on charts. Build this checkout with `./mvnw -pl simplypages-charts -am install`; the remote v1.2.1 tag predates charts.
 - Four immutable server SVG chart components support direct and typed slot data, accessible native disclosure tables, positional palettes and inherited CSS color overrides, plus legend, grid, line-point and vertical stacked-bar controls. Responsive output needs no chart JS or external stylesheet. See `simplypages-charts/AGENTS.md` and `docs/reference/svg-charts.md` for rendering, validation and ownership boundaries.
 
 ### Official Site Contract
@@ -167,7 +167,7 @@ cd site && ../mvnw spring-boot:run
 
 ## Documentation TOC (Terse)
 - Full index: `docs/INDEX.md`
-- Learning path: `docs/getting-started/README.md` → `docs/tutorials/first-page.md` → `docs/tutorials/dynamic-page.md` → `docs/how-to/serve-pages-and-fragments.md`; current examples use locally installed 1.2.1 and JDK 21 or later.
+- Learning path: `docs/getting-started/README.md` → `docs/tutorials/first-page.md` → `docs/tutorials/dynamic-page.md` → `docs/how-to/serve-pages-and-fragments.md`; current examples use locally installed 1.3.0 and JDK 21 or later.
 - Task guides: `docs/how-to/build-a-markdown-blog.md`, `docs/how-to/build-a-forum.md`, `docs/how-to/build-user-editable-pages.md`, `docs/how-to/add-chat.md`, `docs/how-to/build-a-dashboard.md`, `docs/how-to/handle-form-submissions.md`. Keep application identity/CSRF/storage/transport prerequisites explicit; these listings are application recipes, not installed sandbox routes.
 - Diátaxis entry points: `docs/tutorials/README.md`, `docs/how-to/README.md`, `docs/reference/README.md`, `docs/explanation/README.md`.
 - Fundamentals: `docs/fundamentals/01-web-and-htmx-primer.md`, `docs/fundamentals/02-simplypages-mental-model.md`, `docs/fundamentals/03-css-fundamentals.md`

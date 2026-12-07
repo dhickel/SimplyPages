@@ -10,13 +10,13 @@ runnable example, see [your first page](../tutorials/first-page.md).
 
 Add SimplyPages to your `pom.xml`:
 
-Current release: `1.2.1`.
+Current release: `1.3.0`.
 
 ```xml
 <dependency>
   <groupId>io.mindspice</groupId>
   <artifactId>simplypages</artifactId>
-  <version>1.2.1</version>
+  <version>1.3.0</version>
 </dependency>
 ```
 

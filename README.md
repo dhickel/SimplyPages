@@ -19,7 +19,7 @@ It is built for practical web apps: admin portals, internal tools, content-heavy
 
 ## Install with JitPack
 
-Use JDK 21 or later. Add the JitPack repository and library dependency to your Maven POM:
+This verified snippet is for the older **v1.2.1 core release only**; it does not cover charts or establish JitPack availability for v1.3.0. Use JDK 21 or later. Add the JitPack repository and library dependency to your Maven POM:
 
 ```xml
 <repositories>
@@ -42,7 +42,7 @@ Use JDK 21 or later. Add the JitPack repository and library dependency to your M
 imports the library without the Spring Boot site. Avoid the aggregate dependency
 `com.github.dhickel:SimplyPages:v1.2.1`, which pulls all modules. JitPack requires no
 clone or local install; its coordinates differ from the [local installation](#install)
-coordinates `io.mindspice:simplypages:1.2.1`.
+coordinates for that release, `io.mindspice:simplypages:1.2.1`.
 
 The first on-demand resolution may wait for a build. Check the
 [JitPack build](https://jitpack.io/#dhickel/SimplyPages/v1.2.1) or see JitPack's
@@ -65,23 +65,22 @@ before adopting it. The current site examples are not a production security exam
 
 ## Install
 
-Current release: `1.2.1`.
+Current release: `1.3.0`.
 
 For a local build, use JDK 21 or later and install this checkout with
-`./mvnw -pl simplypages install` before using the dependency. The GitHub release `v1.2.1` provides the library JAR, sources, Javadocs,
-and POM; the release is not published to Maven Central.
+`./mvnw -pl simplypages install` before using the dependency. The GitHub release `v1.3.0` is intended to include binary, sources, and Javadoc JARs and POMs for both core and charts. Maven Central publication and website deployment are not part of this release.
 
 ```xml
 <dependency>
   <groupId>io.mindspice</groupId>
   <artifactId>simplypages</artifactId>
-  <version>1.2.1</version>
+  <version>1.3.0</version>
 </dependency>
 ```
 
 ### Optional SVG charts
 
-Build charts from this checkout with `./mvnw -pl simplypages-charts -am install`, then depend on `io.mindspice:simplypages-charts:1.2.1`; core is transitive. The existing remote `v1.2.1` tag predates charts, so it does not provide this artifact through JitPack or the release. Immutable charts support palettes, inherited CSS color overrides and legend controls, with grid, line-point and vertical stacked-bar options where applicable. See the [SVG charts reference](docs/reference/svg-charts.md) for examples and constraints.
+Build charts from this checkout with `./mvnw -pl simplypages-charts -am install`, then depend on `io.mindspice:simplypages-charts:1.3.0`; core is transitive. The existing remote `v1.2.1` tag predates charts, so it does not provide this artifact through JitPack or the release. Immutable charts support palettes, inherited CSS color overrides and legend controls, with grid, line-point and vertical stacked-bar options where applicable. See the [SVG charts reference](docs/reference/svg-charts.md) for examples and constraints.
 
 ## Requirements
 
