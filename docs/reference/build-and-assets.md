@@ -1,15 +1,15 @@
 # Build requirements and assets
 
-These values describe this checkout, version `1.2.1`.
+These values describe this checkout, version `1.3.0`.
 
 | Item | Value |
 | --- | --- |
-| Library coordinates | `io.mindspice:simplypages:1.2.1` |
+| Library coordinates | `io.mindspice:simplypages:1.3.0` |
 | Build and runtime minimum | JDK 21 for library and site |
 | Compiler target | Java 21 bytecode for library and site |
 | Build entry point | Official Maven Wrapper 3.3.4, `only-script`; checksum-pinned Maven 3.10.0 via `./mvnw` |
 | Library module | `simplypages` |
-| Optional chart module | `simplypages-charts`, depending on core 1.2.1 |
+| Optional chart module | `simplypages-charts`, depending on core 1.3.0 |
 | Site module | `site` (`simplypages-site`), Spring Boot 4.1.1 / Spring MVC 7.0.9 / Servlet 6.1 |
 | Framework CSS | `/css/framework.css` |
 | Framework JavaScript | `/js/framework.js` |
@@ -101,8 +101,8 @@ are unchanged. Exact JSON representability is broader than legal browser HTTP-he
 
 ## Build outputs
 
-- Library JAR: `simplypages/target/simplypages-1.2.1.jar`
-- Chart JAR: `simplypages-charts/target/simplypages-charts-1.2.1.jar`
+- Library JAR: `simplypages/target/simplypages-1.3.0.jar`
+- Chart JAR: `simplypages-charts/target/simplypages-charts-1.3.0.jar`
 - Executable site JAR: `site/target/simplypages-site.jar`
 - Generated API docs: `simplypages/target/reports/apidocs/`
 - Packaged guide source: `site/target/classes/static/docs/`
@@ -127,12 +127,11 @@ Maven verification lifecycle; browser tests are a separate command in the
 [build guide](../how-to/build-test-and-document.md). There is no automatic coverage,
 SBOM, continuous security, or remote CI acceptance gate claimed here. Public artifact
 publication to Maven Central is not part of this release. Install the library locally or use
-your team's artifact repository. GitHub release `v1.2.1` provides the library JAR, sources,
-Javadocs, and POM; it does not deploy the website. The remote tag predates charts and does not publish them. Build this checkout with `./mvnw -pl simplypages-charts -am install` for `io.mindspice:simplypages-charts:1.2.1`; core is transitive. See the [charts reference](svg-charts.md).
+your team's artifact repository. GitHub release `v1.3.0` is intended to include binary, sources, and Javadoc JARs and POMs for both core and charts; it does not deploy the website. The older `v1.2.1` tag predates charts. Build this checkout with `./mvnw -pl simplypages-charts -am install` for `io.mindspice:simplypages-charts:1.3.0`; core is transitive. See the [charts reference](svg-charts.md).
 
 ## Beta status, known issues, and support
 
-Version `1.2.1` is a controlled beta, not an unqualified production-readiness claim.
+Version `1.3.0` is a controlled beta, not an unqualified production-readiness claim.
 The support baseline is Java 21 or later
 and local Chromium checks at desktop and mobile viewports. Mobile viewports do not certify
 physical devices. Other browsers, native Windows, and remote CI remain unverified.

@@ -1,6 +1,6 @@
 # SVG charts module guide
 
-`simplypages-charts` is an optional Java 21 library depending only on `simplypages` core 1.2.1. Core must never depend on charts. Keep its public API and local artifact separate; the existing remote v1.2.1 tag predates this module.
+`simplypages-charts` is an optional Java 21 library depending only on `simplypages` core 1.3.0. Core must never depend on charts. Keep its public API and local artifact separate; the existing remote v1.2.1 tag predates this module.
 
 Charts render grouped bars, multi-line, pie/donut and scatter as responsive server-generated SVG without chart JavaScript or an external stylesheet. Preserve escaped text and attributes, the default ten-color palette, scoped native disclosure tables, explicit no-data states and accessible chart descriptions. Visible category labels may be sampled and long axis/category labels truncated; rendered labels retain full native title tooltips. Table values and data-mark tooltips use `Double.toString`; ticks and pie percentages use display formatting. Do not introduce raw HTML rendering or treat chart rendering as HTTP security; charts register no endpoints.
 

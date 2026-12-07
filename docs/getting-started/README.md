@@ -17,8 +17,7 @@ java -version
 
 Use **JDK 21 or later** for both build and runtime. The checksum-pinned Maven wrapper is
 the supported repository build entry point; it installs
-`io.mindspice:simplypages:1.2.1` into your local Maven repository. GitHub release `v1.2.1`
-provides library artifacts; this version is not published to Maven Central.
+`io.mindspice:simplypages:1.3.0` into your local Maven repository. GitHub release `v1.3.0` is intended to include binary, sources, and Javadoc JARs and POMs for core and optional charts; Maven Central publication is not part of this release.
 
 The library and repository site both target Java 21 bytecode, even when built with a later JDK.
 The site uses Spring Boot **4.1.1**. A separate application may choose its own host; Spring is not a
@@ -92,6 +91,6 @@ These topic URLs remain available for their longer explanations and examples:
 For a bounded working edit controller with explicit security prerequisites, use
 [Build user-editable pages](../how-to/build-user-editable-pages.md).
 The [historical 1.0.1 migration notes](../operations/04-migrating-to-1.0.1.md) do not
-change the current checkout's `1.2.1` version or JDK 21 minimum.
+change the current checkout's `1.3.0` version or JDK 21 minimum.
 
 [Documentation home](../README.md) · [Tutorials](../tutorials/README.md) · [How-to guides](../how-to/README.md)

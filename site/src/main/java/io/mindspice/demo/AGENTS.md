@@ -91,7 +91,7 @@ See root `AGENTS.md` for global standards.
 
 ## Documentation TOC (Terse)
 - Full index: `docs/INDEX.md`
-- Learning path: `docs/getting-started/README.md` → `docs/tutorials/first-page.md` → `docs/tutorials/dynamic-page.md` → `docs/how-to/serve-pages-and-fragments.md`; use locally installed 1.2.1 and JDK 21 or later, including the Boot 4.1.1 site runtime.
+- Learning path: `docs/getting-started/README.md` → `docs/tutorials/first-page.md` → `docs/tutorials/dynamic-page.md` → `docs/how-to/serve-pages-and-fragments.md`; use locally installed 1.3.0 and JDK 21 or later, including the Boot 4.1.1 site runtime.
 - Task guides: `docs/how-to/build-a-markdown-blog.md`, `docs/how-to/build-a-forum.md`, `docs/how-to/build-user-editable-pages.md`, `docs/how-to/add-chat.md`, `docs/how-to/build-a-dashboard.md`, `docs/how-to/handle-form-submissions.md`. Listings are application recipes, not installed sandbox routes; they require their own authenticated editing/form security prerequisites.
 - Diátaxis entry points: `docs/tutorials/README.md`, `docs/how-to/README.md`, `docs/reference/README.md`, `docs/explanation/README.md`.
 - Fundamentals: `docs/fundamentals/01-web-and-htmx-primer.md`, `docs/fundamentals/02-simplypages-mental-model.md`, `docs/fundamentals/03-css-fundamentals.md`
